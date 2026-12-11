@@ -1,0 +1,24 @@
+﻿@model IEnumerable<StatusLog>
+
+<ul class="list-group">
+    @foreach (var log in Model.OrderBy(l => l.ChangedAt))
+    {
+        <li class="list-group-item">
+            <div class="d-flex justify-content-between">
+                <span>
+                    @if (log.OldStatus.HasValue)
+                    {
+                        <span>@CommissionWorkflow.Label(log.OldStatus.Value) &rarr;</span>
+                    }
+                    <strong>@CommissionWorkflow.Label(log.NewStatus)</strong>
+                    <span class="text-muted">by @log.ChangedBy?.FullName</span>
+                </span>
+                <small class="text-muted">@log.ChangedAt.ToString("MMM d, yyyy h:mm tt")</small>
+            </div>
+            @if (!string.IsNullOrEmpty(log.Note))
+            {
+                <div class="small text-muted mt-1">@log.Note</div>
+            }
+        </li>
+    }
+</ul>
