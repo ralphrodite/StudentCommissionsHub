@@ -1,0 +1,50 @@
+﻿@model ServiceSearchViewModel
+@{
+    ViewData["Title"] = "Search Services";
+}
+
+<h1>Search Services</h1>
+
+<form asp-action="SearchServices" method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input asp-for="Keyword" class="form-control" placeholder="Keyword, e.g. logo" />
+    </div>
+    <div class="col-md-3">
+        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <input asp-for="MaxPrice" type="number" min="0" step="0.01" class="form-control" placeholder="Max budget (₱)" />
+    </div>
+    <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+@if (!Model.Results.Any())
+{
+    <p class="text-muted">No services match your search.</p>
+}
+else
+{
+    <p class="text-muted">@Model.Results.Count service(s) found, newest first.</p>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var service in Model.Results)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@service.Category?.Name</span>
+                        <h5 class="card-title">@service.Title</h5>
+                        <p class="card-text text-muted small">by @service.Freelancer?.FullName</p>
+                        <p class="card-text">Starts at @($"₱{service.StartingPrice:N2}") · @service.TurnaroundDays day(s)</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a asp-action="ListingDetails" asp-route-id="@service.ServiceId" class="btn btn-outline-primary btn-sm">View details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

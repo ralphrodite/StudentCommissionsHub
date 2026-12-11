@@ -1,0 +1,16 @@
+﻿@model ServiceFormViewModel
+@{
+    ViewData["Title"] = "Edit Listing";
+}
+
+<h1>Edit Listing</h1>
+
+<form asp-action="EditListing" asp-route-id="@Model.ServiceId" method="post" class="col-lg-8">
+    <partial name="_ListingForm" />
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

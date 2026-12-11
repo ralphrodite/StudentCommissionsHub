@@ -1,0 +1,16 @@
+﻿@model ServiceFormViewModel
+@{
+    ViewData["Title"] = "Create Listing";
+}
+
+<h1>Create Listing</h1>
+
+<form asp-action="CreateListing" method="post" class="col-lg-8">
+    <partial name="_ListingForm" />
+    <button type="submit" class="btn btn-primary">Create listing</button>
+    <a asp-action="MyListings" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
