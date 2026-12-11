@@ -1,0 +1,43 @@
+﻿@model List<Service>
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>My Listings</h1>
+    <a asp-action="CreateListing" class="btn btn-primary">+ New listing</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You have no listings yet.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Starting price</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var service in Model)
+            {
+                <tr>
+                    <td><a asp-action="ListingDetails" asp-route-id="@service.ServiceId">@service.Title</a></td>
+                    <td>@service.Category?.Name</td>
+                    <td>@($"₱{service.StartingPrice:N2}")</td>
+                    <td>@(service.IsActive ? "Shown" : "Hidden")</td>
+                    <td class="text-end">
+                        <a asp-action="EditListing" asp-route-id="@service.ServiceId" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-action="DeleteListing" asp-route-id="@service.ServiceId" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

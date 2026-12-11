@@ -1,0 +1,20 @@
+﻿@model Service
+@{
+    ViewData["Title"] = "Delete Listing";
+}
+
+<h1>Delete Listing</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model.Title</strong>?
+    @if (ViewBag.HasHistory == true)
+    {
+        <br />
+        <span>This listing has commission requests or reports, so it will be hidden instead of deleted.</span>
+    }
+</div>
+
+<form asp-action="DeleteListing" asp-route-id="@Model.ServiceId" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="MyListings" class="btn btn-link">Cancel</a>
+</form>
