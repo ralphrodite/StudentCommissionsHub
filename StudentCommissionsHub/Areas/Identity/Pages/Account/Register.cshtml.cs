@@ -73,11 +73,11 @@ public class RegisterModel : PageModel
         [Required]
         [StringLength(100)]
         [Display(Name = "Full Name")]
-        public string FullName { get; set; }
+        public string FullName { get; set; } = string.Empty;
 
         [StringLength(100)]
         [Display(Name = "Program")]
-        public string Program { get; set; }
+        public string? Program { get; set; }
 
         [Range(1, 5)]
         [Display(Name = "Year Level")]

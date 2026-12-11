@@ -1,0 +1,18 @@
+﻿@page
+@{
+    ViewData["Title"] = "Account Suspended";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-danger">
+            <h1 class="h3">Your account has been suspended</h1>
+            <p class="mb-0">An administrator suspended this account because it broke the platform rules, for example by posting prohibited content or spam. While it is suspended, you can't log in, post service listings or send commission requests.</p>
+        </div>
+
+        <h2 class="h5">How to appeal</h2>
+        <p>If you think this is a mistake, contact the administrator. Include the email address of your account and explain why the suspension should be lifted. The administrator will review your appeal.</p>
+
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Back to Home</a>
+    </div>
+</div>

@@ -111,10 +111,11 @@ public class LoginModel : PageModel
         if (ModelState.IsValid)
         {
             var account = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
-            if (account != null && account.IsSuspended)
+            if (account != null && account.IsSuspended
+    && await _signInManager.UserManager.CheckPasswordAsync(account, Input.Password))
             {
-                ModelState.AddModelError(string.Empty, "This account has been suspended. Please contact the administrator.");
-                return Page();
+                // Correct password, but the account is suspended: explain instead of logging in.
+                return RedirectToPage("./AccountSuspended");
             }
             // This doesn't count login failures towards account lockout
             // To enable password failures to trigger account lockout, set lockoutOnFailure: true
