@@ -1,0 +1,40 @@
+﻿@model List<CommissionRequest>
+@{
+    ViewData["Title"] = "Incoming Requests";
+}
+
+<h1>Incoming Requests</h1>
+<p class="text-muted">Commission requests other students sent for your listings.</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No requests yet.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Client</th>
+                <th>Budget</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Service?.Title</td>
+                    <td>@c.Client?.FullName</td>
+                    <td>@($"₱{c.Budget:N2}")</td>
+                    <td>@c.Deadline.ToString("MMM d, yyyy")</td>
+                    <td><span class="badge @CommissionWorkflow.BadgeClass(c.Status)">@CommissionWorkflow.Label(c.Status)</span></td>
+                    <td class="text-end"><a asp-action="CommissionDetails" asp-route-id="@c.CommissionRequestId" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

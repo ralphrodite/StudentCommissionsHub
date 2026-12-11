@@ -1,0 +1,20 @@
+﻿@model CommissionFormViewModel
+@{
+    ViewData["Title"] = "Create Commission";
+}
+
+<h1>Request a Commission</h1>
+
+<div class="alert alert-light border col-lg-8">
+    <strong>@Model.ServiceTitle</strong> by @Model.FreelancerName · starts at @($"₱{Model.StartingPrice:N2}")
+</div>
+
+<form asp-action="CreateCommission" method="post" class="col-lg-8">
+    <partial name="_CommissionForm" />
+    <button type="submit" class="btn btn-primary">Send request</button>
+    <a asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

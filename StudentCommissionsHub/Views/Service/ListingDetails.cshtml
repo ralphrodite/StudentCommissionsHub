@@ -29,5 +29,13 @@
             <a asp-action="EditListing" asp-route-id="@Model.ServiceId" class="btn btn-primary">Edit</a>
             <a asp-action="DeleteListing" asp-route-id="@Model.ServiceId" class="btn btn-outline-danger">Delete</a>
         }
+        else if (User.IsInRole("Student"))
+        {
+            <a asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-success">Request this service</a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("ListingDetails", new { id = Model.ServiceId })" class="btn btn-outline-success">Log in to request this service</a>
+        }
     </div>
 </div>

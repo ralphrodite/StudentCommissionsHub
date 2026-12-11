@@ -1,0 +1,66 @@
+﻿@model CommissionRequest
+@{
+    ViewData["Title"] = "Commission Details";
+    bool isClient = ViewBag.IsClient == true;
+    bool isFreelancer = ViewBag.IsFreelancer == true;
+    var nextStatuses = CommissionWorkflow.NextForFreelancer(Model.Status);
+}
+
+<a asp-action="@(isClient ? "MyRequests" : "IncomingRequests")" class="btn btn-link px-0 mb-2">&larr; Back</a>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="h3 mb-1">@Model.Service?.Title</h1>
+                <p class="text-muted">Client: @Model.Client?.FullName · Freelancer: @Model.Service?.Freelancer?.FullName</p>
+            </div>
+            <span class="badge fs-6 @CommissionWorkflow.BadgeClass(Model.Status)">@CommissionWorkflow.Label(Model.Status)</span>
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-3">Budget</dt>
+            <dd class="col-sm-9">@($"₱{Model.Budget:N2}")</dd>
+            <dt class="col-sm-3">Deadline</dt>
+            <dd class="col-sm-9">@Model.Deadline.ToString("MMM d, yyyy")</dd>
+            <dt class="col-sm-3">Requested on</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("MMM d, yyyy h:mm tt")</dd>
+        </dl>
+
+        <h2 class="h6">Scope of work</h2>
+        <p style="white-space: pre-line">@Model.Scope</p>
+
+        @if (isFreelancer && nextStatuses.Any())
+        {
+            <hr />
+            <form asp-action="UpdateCommissionStatus" asp-route-id="@Model.CommissionRequestId" method="post">
+                <label for="note" class="form-label">Note to the client (optional)</label>
+                <textarea id="note" name="note" class="form-control mb-2" rows="2" maxlength="500"></textarea>
+                @foreach (var next in nextStatuses)
+                {
+                    <button type="submit" name="newStatus" value="@next"
+                            class="btn @(next == CommissionStatus.Declined ? "btn-outline-danger" : "btn-primary") me-1">
+                        @CommissionWorkflow.ActionLabel(next)
+                    </button>
+                }
+            </form>
+        }
+
+        @if (isClient && CommissionWorkflow.CanClientEdit(Model.Status))
+        {
+            <hr />
+            <a asp-action="EditCommission" asp-route-id="@Model.CommissionRequestId" class="btn btn-primary mb-3">Edit request</a>
+            <form asp-action="UpdateCommissionStatus" asp-route-id="@Model.CommissionRequestId" method="post">
+                <label for="reason" class="form-label">Reason for cancelling</label>
+                <textarea id="reason" name="note" class="form-control mb-2" rows="2" maxlength="500" required></textarea>
+                <button type="submit" name="newStatus" value="@CommissionStatus.Cancelled" class="btn btn-outline-danger"
+                        onclick="return confirm('Cancel this commission request?');">
+                    Cancel request
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Status History</h2>
+<partial name="_StatusHistory" model="Model.StatusLogs" />
