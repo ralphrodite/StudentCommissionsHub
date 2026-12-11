@@ -79,6 +79,11 @@ namespace StudentCommissionsHub.Controllers
             }
 
             ViewBag.IsOwner = isOwner;
+            ViewBag.Reviews = await _context.Reviews
+                .Include(r => r.Reviewer)
+                .Where(r => r.CommissionRequest!.ServiceId == id)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
             return View(service);
         }
 

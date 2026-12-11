@@ -1,0 +1,23 @@
+@model ReviewFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="CommissionRequestId" />
+
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">Rating</legend>
+    <div class="btn-group" role="group" aria-label="Rating from 1 to 5 stars">
+        @for (int stars = 1; stars <= 5; stars++)
+        {
+            <input type="radio" class="btn-check" asp-for="Rating" value="@stars" id="rating-@stars" autocomplete="off" />
+            <label class="btn btn-outline-warning text-dark" for="rating-@stars">@stars ★</label>
+        }
+    </div>
+    <div class="form-text">1 star = poor, 5 stars = excellent</div>
+    <span asp-validation-for="Rating" class="text-danger d-block"></span>
+</fieldset>
+
+<div class="mb-3">
+    <label asp-for="Comment" class="form-label"></label>
+    <textarea asp-for="Comment" class="form-control" rows="4" placeholder="How was the work, the communication and the turnaround?"></textarea>
+    <span asp-validation-for="Comment" class="text-danger"></span>
+</div>

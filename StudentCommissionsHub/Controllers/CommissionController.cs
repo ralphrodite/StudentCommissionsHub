@@ -129,6 +129,7 @@ namespace StudentCommissionsHub.Controllers
                 .Include(c => c.Service).ThenInclude(s => s!.Freelancer)
                 .Include(c => c.Client)
                 .Include(c => c.StatusLogs).ThenInclude(l => l.ChangedBy)
+                .Include(c => c.Review)
                 .FirstOrDefaultAsync(c => c.CommissionRequestId == id);
             if (request == null)
             {

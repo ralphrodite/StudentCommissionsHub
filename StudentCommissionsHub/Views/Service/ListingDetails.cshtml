@@ -1,6 +1,7 @@
 ﻿@model Service
 @{
     ViewData["Title"] = Model.Title;
+    var reviews = (List<Review>)ViewBag.Reviews;
 }
 
 <a asp-action="SearchServices" class="btn btn-link px-0 mb-2">&larr; Back to Search Services</a>
@@ -13,7 +14,12 @@
             <span class="badge bg-warning text-dark mb-2">Hidden</span>
         }
         <h1 class="h3">@Model.Title</h1>
-        <p class="text-muted">by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a> · posted @Model.CreatedAt.ToString("MMM d, yyyy")</p>
+        <p class="text-muted">by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a> · posted @Model.CreatedAt.ToString("MMM d, yyyy")
+            @if (reviews.Any())
+            {
+                <span> · <span class="text-warning">★</span> @reviews.Average(r => r.Rating).ToString("0.0") (@reviews.Count review(s))</span>
+            }
+        </p>
 
         <dl class="row">
             <dt class="col-sm-3">Starting price</dt>
@@ -39,3 +45,28 @@
         }
     </div>
 </div>
+
+<h2 class="h5 mt-4">Reviews</h2>
+@if (!reviews.Any())
+{
+    <p class="text-muted">No reviews for this service yet.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var review in reviews)
+        {
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <span class="text-warning">@ReviewDisplay.Stars(review.Rating)</span>
+                    <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
+                </div>
+                @if (!string.IsNullOrEmpty(review.Comment))
+                {
+                    <p class="mb-1" style="white-space: pre-line">@review.Comment</p>
+                }
+                <small class="text-muted">@review.Reviewer?.FullName</small>
+            </li>
+        }
+    </ul>
+}
