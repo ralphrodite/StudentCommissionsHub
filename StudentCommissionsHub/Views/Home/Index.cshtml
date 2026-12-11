@@ -1,8 +1,103 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero rounded-4 p-4 p-md-5 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold">Get help from fellow students.</h1>
+            <p class="lead">Find student freelancers for logos, videos, websites and writing, or offer your own skills and take commissions.</p>
+
+            <form asp-controller="Service" asp-action="SearchServices" method="get" class="d-flex gap-2 mb-3" role="search">
+                <label for="home-search" class="visually-hidden">Search services</label>
+                <input id="home-search" name="keyword" class="form-control form-control-lg" placeholder="What do you need? e.g. logo" />
+                <button type="submit" class="btn btn-primary btn-lg">Search</button>
+            </form>
+
+            @if (User.IsInRole("Student"))
+            {
+                <a asp-controller="Service" asp-action="CreateListing" class="btn btn-outline-primary">Offer a service</a>
+                <a asp-controller="Profile" asp-action="MyAccount" class="btn btn-link">Go to my account</a>
+            }
+            else if (!(User.Identity?.IsAuthenticated ?? false))
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary">Join as a student</a>
+                <span class="ms-2 text-muted">Already have an account? <a asp-area="Identity" asp-page="/Account/Login">Log in</a></span>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="mb-5" aria-labelledby="categories-heading">
+    <h2 id="categories-heading" class="h4 mb-3">Browse by category</h2>
+    @if (!Model.Categories.Any())
+    {
+        <p class="text-muted">No categories yet.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var category in Model.Categories)
+            {
+                <div class="col">
+                    <a asp-controller="Service" asp-action="SearchServices" asp-route-categoryId="@category.CategoryId" class="card h-100 text-decoration-none text-reset category-card">
+                        <div class="card-body">
+                            <h3 class="h6 card-title mb-1">@category.Name</h3>
+                            <p class="small text-muted mb-2">@category.Description</p>
+                            <span class="small text-primary">@category.ListingCount service(s)</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="mb-5" aria-labelledby="newest-heading">
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 id="newest-heading" class="h4 mb-0">Newest services</h2>
+        <a asp-controller="Service" asp-action="SearchServices">See all services</a>
+    </div>
+    @if (!Model.NewestListings.Any())
+    {
+        <p class="text-muted">No services have been posted yet.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var service in Model.NewestListings)
+            {
+                <partial name="_ServiceCard" model="service" />
+            }
+        </div>
+    }
+</section>
+
+<section class="mb-4" aria-labelledby="how-heading">
+    <h2 id="how-heading" class="h4 mb-3">How it works</h2>
+    <ol class="row g-3 list-unstyled">
+        <li class="col-md-4">
+            <div class="border rounded-3 p-3 h-100">
+                <span class="step-number">1</span>
+                <h3 class="h6">Find a service</h3>
+                <p class="small text-muted mb-0">Search by keyword, category or budget. Check the freelancer's profile and reviews.</p>
+            </div>
+        </li>
+        <li class="col-md-4">
+            <div class="border rounded-3 p-3 h-100">
+                <span class="step-number">2</span>
+                <h3 class="h6">Send a commission request</h3>
+                <p class="small text-muted mb-0">Describe what you need, your budget and your deadline. The freelancer accepts or declines.</p>
+            </div>
+        </li>
+        <li class="col-md-4">
+            <div class="border rounded-3 p-3 h-100">
+                <span class="step-number">3</span>
+                <h3 class="h6">Track, message and review</h3>
+                <p class="small text-muted mb-0">Follow the status until it's completed, message each other, then leave a review.</p>
+            </div>
+        </li>
+    </ol>
+    <p class="small text-muted">Not for graded work: doing someone else's assignments, exams or graded projects isn't allowed. See the <a asp-action="Terms">Terms of Use</a>.</p>
+</section>

@@ -19,15 +19,6 @@ html {
   box-shadow: none;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -35,4 +26,49 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* Brand name in the navbar uses the primary blue. */
+.navbar {
+  --bs-navbar-brand-color: var(--bs-primary);
+  --bs-navbar-brand-hover-color: var(--bs-primary);
+}
+
+/* Home page */
+.hero {
+  background: linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, var(--bs-body-bg) 100%);
+  border: 1px solid var(--bs-primary-border-subtle);
+}
+
+.step-number {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  line-height: 1.75rem;
+  margin-bottom: .5rem;
+  border-radius: 50%;
+  background-color: var(--bs-primary);
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Cards that are links lift a little on hover and keyboard focus. */
+.category-card, .service-card {
+  transition: box-shadow .15s ease-in-out, transform .15s ease-in-out;
+}
+
+.category-card:hover, .category-card:focus-visible, .service-card:hover {
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card, .service-card {
+    transition: none;
+  }
+
+  .category-card:hover, .category-card:focus-visible, .service-card:hover {
+    transform: none;
+  }
 }

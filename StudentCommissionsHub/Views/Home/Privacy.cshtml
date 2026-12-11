@@ -1,6 +1,33 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1>Privacy Policy</h1>
+        <p class="text-muted">What Student Commissions Hub stores about you and who can see it.</p>
+
+        <h2 class="h4 mt-4">What we store</h2>
+        <ul>
+            <li><strong>Account:</strong> your name, email address and password. Passwords are stored as a secure hash, never as plain text.</li>
+            <li><strong>Profile:</strong> program, year level, bio, skills and portfolio link, if you add them.</li>
+            <li><strong>Activity:</strong> your listings, commission requests and their status history, messages, reviews and reports.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">Who can see it</h2>
+        <ul>
+            <li>Your name, profile, listings and the reviews you received are visible to anyone who visits the hub.</li>
+            <li>Your email address isn't shown on your public profile.</li>
+            <li>Commission requests are visible only to the client and the freelancer.</li>
+            <li>Messages are visible only to the two students in the conversation.</li>
+            <li>Reports are visible to the student who sent them and to administrators. The reported student isn't told who reported them.</li>
+            <li>Administrators can see account details so they can review reports and suspend or reactivate accounts.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">Cookies</h2>
+        <p>The hub uses only the cookies it needs to work: one that keeps you logged in, and one that protects forms from being submitted by other sites. It doesn't use advertising or tracking cookies.</p>
+
+        <h2 class="h4 mt-4">Your data</h2>
+        <p>You can update your profile and change your password in My Account. To have your account deleted, <a asp-action="Help" asp-fragment="contact">contact the administrator</a>. Your data is never sold or shared with anyone outside the hub.</p>
+    </div>
+</div>

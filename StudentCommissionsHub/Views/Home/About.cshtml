@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "About";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1>About Student Commissions Hub</h1>
+        <p class="lead">A marketplace where students hire other students for small creative and technical jobs.</p>
+
+        <p>Many students can already design a logo, edit a video, build a website or proofread an article. Other students and student organizations need exactly that work, but usually find help through scattered group chats and posts. Student Commissions Hub puts both sides in one place: freelancers post their services, clients send commission requests, and both follow the work from request to review.</p>
+
+        <h2 class="h4 mt-4">What you can do</h2>
+        <ul>
+            <li><strong>Post services</strong> with a category, starting price and turnaround time.</li>
+            <li><strong>Search and request</strong> services, then track each commission from Pending to Completed.</li>
+            <li><strong>Message</strong> other students about a listing or a commission.</li>
+            <li><strong>Rate and review</strong> completed commissions, so good freelancers stand out.</li>
+            <li><strong>Report</strong> listings or users that break the rules. Administrators review every report.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">Keeping it fair</h2>
+        <p>The hub is for real services, not for doing someone else's graded work. Administrators can hide listings and suspend accounts that break the <a asp-action="Terms">Terms of Use</a>.</p>
+
+        <h2 class="h4 mt-4">About this project</h2>
+        <p>Student Commissions Hub was built by Group 3 as the final project for COMP 019. It uses ASP.NET Core MVC, Entity Framework Core, SQL Server and ASP.NET Core Identity.</p>
+
+        <p class="mt-4">
+            <a asp-controller="Service" asp-action="SearchServices" class="btn btn-primary">Browse services</a>
+            <a asp-action="Help" class="btn btn-outline-secondary">Help</a>
+        </p>
+    </div>
+</div>

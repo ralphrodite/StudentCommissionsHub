@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Help";
+    var supportEmail = ViewBag.SupportEmail as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1>Help</h1>
+        <p class="lead">How to use Student Commissions Hub.</p>
+
+        <nav aria-label="Help topics" class="mb-4">
+            <ul class="list-inline small">
+                <li class="list-inline-item"><a href="#getting-started">Getting started</a></li>
+                <li class="list-inline-item"><a href="#offering">Offering a service</a></li>
+                <li class="list-inline-item"><a href="#requesting">Requesting a service</a></li>
+                <li class="list-inline-item"><a href="#statuses">Commission statuses</a></li>
+                <li class="list-inline-item"><a href="#messages">Messages</a></li>
+                <li class="list-inline-item"><a href="#reviews">Reviews</a></li>
+                <li class="list-inline-item"><a href="#reports">Reports</a></li>
+                <li class="list-inline-item"><a href="#suspended">Suspended accounts</a></li>
+                <li class="list-inline-item"><a href="#contact">Contact the administrator</a></li>
+            </ul>
+        </nav>
+
+        <section id="getting-started" class="mb-4">
+            <h2 class="h4">Getting started</h2>
+            <p>Anyone can browse services. To post a service or request one, <a asp-area="Identity" asp-page="/Account/Register">register</a> with your name and email. Every account can both offer services and request them. Fill in your program, year level, skills and portfolio link in <strong>My Account → Edit profile</strong> so clients know who you are.</p>
+        </section>
+
+        <section id="offering" class="mb-4">
+            <h2 class="h4">Offering a service</h2>
+            <p>Go to <strong>My Listings → + New listing</strong>. Give it a title, a category, a description, a starting price and the number of days you need. You can edit or delete your listings at any time. Requests for your services appear in <strong>Commissions → Incoming Requests</strong>.</p>
+        </section>
+
+        <section id="requesting" class="mb-4">
+            <h2 class="h4">Requesting a service</h2>
+            <p>Open a listing and choose <strong>Request this service</strong>. Describe what you need, your budget and your deadline. You can edit or cancel a request while it is still Pending. Your requests appear in <strong>Commissions → My Requests</strong>.</p>
+            <p>The hub doesn't handle payments. Agree on payment and delivery with the freelancer in Messages before work starts.</p>
+        </section>
+
+        <section id="statuses" class="mb-4">
+            <h2 class="h4">Commission statuses</h2>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th scope="col">Status</th><th scope="col">What it means</th><th scope="col">Who changes it</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Pending</td><td>The request was sent and is waiting for the freelancer.</td><td>The client sends it</td></tr>
+                        <tr><td>Accepted</td><td>The freelancer agreed to do the work.</td><td>Freelancer</td></tr>
+                        <tr><td>Declined</td><td>The freelancer can't take the request.</td><td>Freelancer</td></tr>
+                        <tr><td>In Progress</td><td>The freelancer started working.</td><td>Freelancer</td></tr>
+                        <tr><td>Completed</td><td>The work is done. The client can now leave a review.</td><td>Freelancer</td></tr>
+                        <tr><td>Cancelled</td><td>The client cancelled a Pending request and gave a reason.</td><td>Client</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Every change is saved in the commission's status history.</p>
+        </section>
+
+        <section id="messages" class="mb-4">
+            <h2 class="h4">Messages</h2>
+            <p>Use the message buttons on listings, profiles and commissions to talk to another student. A red number next to <strong>Messages</strong> shows how many messages you haven't read. Messages don't appear by themselves, so press <strong>Refresh</strong> in a conversation to check for new ones.</p>
+        </section>
+
+        <section id="reviews" class="mb-4">
+            <h2 class="h4">Reviews</h2>
+            <p>When a commission is Completed, the client can rate it from 1 to 5 stars and add a comment. Each commission gets one review. You can edit or delete your reviews in <strong>My Account → My Reviews</strong>. Ratings appear on the freelancer's profile and listings.</p>
+        </section>
+
+        <section id="reports" class="mb-4">
+            <h2 class="h4">Reports</h2>
+            <p>If a listing or user breaks the <a asp-action="Terms">Terms of Use</a>, use <strong>Report this listing</strong> on the listing or <strong>Report user</strong> on the profile. You can have one open report per listing or user. An administrator reviews each report, and you can follow it in <strong>My Account → My reports</strong>. The reported student isn't told who reported them.</p>
+        </section>
+
+        <section id="suspended" class="mb-4">
+            <h2 class="h4">Suspended accounts</h2>
+            <p>An administrator can suspend an account that breaks the rules. A suspended student can't log in, and their listings and profile are hidden. If you think your account was suspended by mistake, contact the administrator.</p>
+        </section>
+
+        <section id="contact" class="mb-4">
+            <h2 class="h4">Contact the administrator</h2>
+            @if (!string.IsNullOrWhiteSpace(supportEmail))
+            {
+                <p>Email <a href="mailto:@supportEmail">@supportEmail</a>. Include the email address of your account and explain the problem, for example why a suspension should be lifted.</p>
+            }
+            else
+            {
+                <p>Ask your instructor or the project team for the administrator's contact details. Include the email address of your account and explain the problem.</p>
+            }
+        </section>
+    </div>
+</div>
