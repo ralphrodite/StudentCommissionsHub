@@ -1,0 +1,83 @@
+@model List<Service>
+@{
+    ViewData["Title"] = "Manage Listings";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    string show = ViewBag.Show ?? "";
+}
+
+<h1>Manage Listings</h1>
+<partial name="_AdminNav" />
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by title or freelancer" aria-label="Search by title or freelancer" />
+    </div>
+    <div class="col-sm-4 col-md-3">
+        <select name="show" class="form-select" aria-label="Which listings to show">
+            <option value="" selected="@(show == "")">All listings</option>
+            <option value="active" selected="@(show == "active")">Visible only</option>
+            <option value="hidden" selected="@(show == "hidden")">Hidden only</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="ManageListings" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No listings found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Freelancer</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Service" asp-action="ListingDetails" asp-route-id="@s.ServiceId">@s.Title</a></td>
+                        <td>
+                            <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@s.FreelancerId">@s.Freelancer?.FullName</a>
+                            @if (s.Freelancer?.IsSuspended == true)
+                            {
+                                <span class="badge bg-danger">Suspended</span>
+                            }
+                        </td>
+                        <td>@s.Category?.Name</td>
+                        <td class="text-nowrap">@($"₱{s.StartingPrice:N2}")</td>
+                        <td>
+                            @if (s.IsActive)
+                            {
+                                <span class="badge bg-success">Visible</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Hidden</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="@(s.IsActive ? "HideListing" : "ShowListing")" asp-route-id="@s.ServiceId" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm @(s.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(s.IsActive ? "Hide" : "Show")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

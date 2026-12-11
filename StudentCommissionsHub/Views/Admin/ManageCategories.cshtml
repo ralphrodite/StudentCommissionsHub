@@ -1,0 +1,66 @@
+@model AdminCategoriesViewModel
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+
+<h1>Manage Categories</h1>
+<partial name="_AdminNav" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th class="text-center">Listings</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.Category.Name</td>
+                            <td class="text-muted small">@row.Category.Description</td>
+                            <td class="text-center">@row.ListingCount</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="EditCategory" asp-route-id="@row.Category.CategoryId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="DeleteCategory" asp-route-id="@row.Category.CategoryId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Delete this category?');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Add a category</h2>
+                <form asp-action="AddCategory" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="NewCategory.Name" class="form-label">Name</label>
+                        <input asp-for="NewCategory.Name" class="form-control" />
+                        <span asp-validation-for="NewCategory.Name" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewCategory.Description" class="form-label">Description</label>
+                        <input asp-for="NewCategory.Description" class="form-control" />
+                        <span asp-validation-for="NewCategory.Description" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
