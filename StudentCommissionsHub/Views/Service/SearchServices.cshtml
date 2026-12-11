@@ -37,7 +37,7 @@ else
                     <div class="card-body">
                         <span class="badge bg-secondary mb-2">@service.Category?.Name</span>
                         <h5 class="card-title">@service.Title</h5>
-                        <p class="card-text text-muted small">by @service.Freelancer?.FullName</p>
+                        <p class="card-text text-muted small">by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@service.FreelancerId">@service.Freelancer?.FullName</a></p>
                         <p class="card-text">Starts at @($"₱{service.StartingPrice:N2}") · @service.TurnaroundDays day(s)</p>
                     </div>
                     <div class="card-footer bg-transparent">
