@@ -1,0 +1,58 @@
+﻿@model MyAccountViewModel
+@{
+    ViewData["Title"] = "My Account";
+    var p = Model.Profile;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="mb-1">@p.FullName</h1>
+        <p class="text-muted mb-0">
+            @(p.Program ?? "No program set")@(p.YearLevel.HasValue ? $" · Year {p.YearLevel}" : "") · @p.Email
+        </p>
+    </div>
+    <div class="mt-2">
+        <a asp-action="EditProfile" class="btn btn-primary">Edit profile</a>
+        <a asp-action="PublicAccount" asp-route-id="@p.Id" class="btn btn-outline-primary">View public profile</a>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <a asp-controller="Service" asp-action="MyListings" class="card h-100 text-decoration-none text-reset">
+            <div class="card-body">
+                <div class="display-6">@Model.ListingCount</div>
+                <div class="text-muted">My listings</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Commission" asp-action="MyRequests" class="card h-100 text-decoration-none text-reset">
+            <div class="card-body">
+                <div class="display-6">@Model.RequestsSentCount</div>
+                <div class="text-muted">Requests I sent</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Commission" asp-action="IncomingRequests" class="card h-100 text-decoration-none text-reset">
+            <div class="card-body">
+                <div class="display-6">@Model.IncomingPendingCount</div>
+                <div class="text-muted">Incoming requests waiting for me</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="display-6">@(Model.AverageRating.HasValue ? Model.AverageRating.Value.ToString("0.0") : "–")</div>
+                <div class="text-muted">Rating (@Model.ReviewCount review(s)) · @Model.CompletedCount completed</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">Account settings</h2>
+<p>
+    <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword" class="btn btn-outline-secondary btn-sm">Change password</a>
+</p>

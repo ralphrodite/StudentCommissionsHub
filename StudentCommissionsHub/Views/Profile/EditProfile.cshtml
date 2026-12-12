@@ -1,0 +1,56 @@
+﻿@model ProfileFormViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<h1>Edit Profile</h1>
+
+<form asp-action="EditProfile" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label asp-for="Program" class="form-label"></label>
+            <input asp-for="Program" class="form-control" placeholder="e.g. BS Information Technology" />
+            <span asp-validation-for="Program" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="YearLevel" class="form-label"></label>
+            <select asp-for="YearLevel" class="form-select">
+                <option value="">Not set</option>
+                @for (int year = 1; year <= 5; year++)
+                {
+                    <option value="@year">@year</option>
+                }
+            </select>
+            <span asp-validation-for="YearLevel" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Bio" class="form-label"></label>
+        <textarea asp-for="Bio" class="form-control" rows="4" placeholder="A short introduction that other students see on your profile."></textarea>
+        <span asp-validation-for="Bio" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Skills" class="form-label"></label>
+        <input asp-for="Skills" class="form-control" placeholder="e.g. Logo design, Video editing, C#" />
+        <span asp-validation-for="Skills" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PortfolioUrl" class="form-label"></label>
+        <input asp-for="PortfolioUrl" class="form-control" placeholder="https://" />
+        <span asp-validation-for="PortfolioUrl" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save profile</button>
+    <a asp-action="MyAccount" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

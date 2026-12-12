@@ -13,7 +13,7 @@
             <span class="badge bg-warning text-dark mb-2">Hidden</span>
         }
         <h1 class="h3">@Model.Title</h1>
-        <p class="text-muted">by @Model.Freelancer?.FullName · posted @Model.CreatedAt.ToString("MMM d, yyyy")</p>
+        <p class="text-muted">by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a> · posted @Model.CreatedAt.ToString("MMM d, yyyy")</p>
 
         <dl class="row">
             <dt class="col-sm-3">Starting price</dt>
