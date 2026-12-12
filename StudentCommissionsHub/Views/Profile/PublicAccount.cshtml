@@ -57,6 +57,12 @@
                 <a asp-action="EditProfile" class="btn btn-sm btn-outline-primary">Edit profile</a>
             </div>
         }
+        else if (User.IsInRole("Student") && !p.IsSuspended)
+        {
+            <div class="mt-3">
+                <a asp-controller="Message" asp-action="Conversation" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Send message</a>
+            </div>
+        }
     </div>
 </div>
 

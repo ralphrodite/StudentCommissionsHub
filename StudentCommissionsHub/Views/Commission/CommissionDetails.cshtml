@@ -13,7 +13,10 @@
         <div class="d-flex justify-content-between align-items-start">
             <div>
                 <h1 class="h3 mb-1">@Model.Service?.Title</h1>
-                <p class="text-muted">Client: @Model.Client?.FullName · Freelancer: @Model.Service?.Freelancer?.FullName</p>
+                <p class="text-muted">
+                    Client: @Model.Client?.FullName · Freelancer: @Model.Service?.Freelancer?.FullName ·
+                    <a asp-controller="Message" asp-action="Conversation" asp-route-id="@(isClient ? Model.Service?.FreelancerId : Model.ClientId)">Message the @(isClient ? "freelancer" : "client")</a>
+                </p>
             </div>
             <span class="badge fs-6 @CommissionWorkflow.BadgeClass(Model.Status)">@CommissionWorkflow.Label(Model.Status)</span>
         </div>

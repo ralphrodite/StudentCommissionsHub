@@ -38,6 +38,7 @@
         else if (User.IsInRole("Student"))
         {
             <a asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-success">Request this service</a>
+            <a asp-controller="Message" asp-action="Conversation" asp-route-id="@Model.FreelancerId" class="btn btn-outline-primary">Message freelancer</a>
         }
         else if (User.Identity?.IsAuthenticated != true)
         {
