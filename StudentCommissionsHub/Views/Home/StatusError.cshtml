@@ -1,4 +1,4 @@
-@model int
+﻿@model int
 @{
     // Friendly page for error status codes (see UseStatusCodePagesWithReExecute in Program.cs).
     var (title, message) = Model switch
@@ -13,7 +13,7 @@
 
 <div class="row justify-content-center text-center py-5">
     <div class="col-md-8 col-lg-6">
-        <p class="display-1 fw-bold text-primary mb-0">@Model</p>
+        <p class="status-code mb-2">@Model</p>
         <h1 class="h3">@title</h1>
         <p class="text-muted">@message</p>
         <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a>

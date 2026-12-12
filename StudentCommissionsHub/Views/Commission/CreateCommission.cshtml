@@ -6,7 +6,7 @@
 <h1>Request a Commission</h1>
 
 <div class="alert alert-light border col-lg-8">
-    <strong>@Model.ServiceTitle</strong> by @Model.FreelancerName · starts at @($"₱{Model.StartingPrice:N2}")
+    <strong>@Model.ServiceTitle</strong> by @Model.FreelancerName, starting at @DisplayFormat.Peso(Model.StartingPrice)
 </div>
 
 <form asp-action="CreateCommission" method="post" class="col-lg-8">

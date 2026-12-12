@@ -1,4 +1,4 @@
-@model List<Service>
+﻿@model List<Service>
 @{
     ViewData["Title"] = "Manage Listings";
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
@@ -52,19 +52,19 @@ else
                             <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@s.FreelancerId">@s.Freelancer?.FullName</a>
                             @if (s.Freelancer?.IsSuspended == true)
                             {
-                                <span class="badge bg-danger">Suspended</span>
+                                <span class="badge bg-danger-subtle text-danger-emphasis">Suspended</span>
                             }
                         </td>
                         <td>@s.Category?.Name</td>
-                        <td class="text-nowrap">@($"₱{s.StartingPrice:N2}")</td>
+                        <td class="text-nowrap">@DisplayFormat.Peso(s.StartingPrice)</td>
                         <td>
                             @if (s.IsActive)
                             {
-                                <span class="badge bg-success">Visible</span>
+                                <span class="badge bg-success-subtle text-success-emphasis">Visible</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Hidden</span>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Hidden</span>
                             }
                         </td>
                         <td class="text-end">

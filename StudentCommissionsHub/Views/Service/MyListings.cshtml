@@ -30,7 +30,7 @@ else
                 <tr>
                     <td><a asp-action="ListingDetails" asp-route-id="@service.ServiceId">@service.Title</a></td>
                     <td>@service.Category?.Name</td>
-                    <td>@($"₱{service.StartingPrice:N2}")</td>
+                    <td>@DisplayFormat.Peso(service.StartingPrice)</td>
                     <td>@(service.IsActive ? "Shown" : "Hidden")</td>
                     <td class="text-end">
                         <a asp-action="EditListing" asp-route-id="@service.ServiceId" class="btn btn-sm btn-outline-primary">Edit</a>

@@ -1,16 +1,32 @@
 @model Service
-
-@* One listing card. Used by the home page and by Browse Services. *@
+@{
+    // One listing card, laid out like a commission rate card: what, who, how much, how long.
+    // Used by the home page, Browse Services and the public profile.
+    // The profile passes HideFreelancer = true, because every card there is by the same person.
+    var hideFreelancer = ViewData["HideFreelancer"] as bool? == true;
+}
 <div class="col">
-    <div class="card h-100 service-card">
-        <div class="card-body">
-            <span class="badge text-bg-secondary mb-2">@Model.Category?.Name</span>
-            <h3 class="h5 card-title">@Model.Title</h3>
-            <p class="card-text text-muted small">by <a asp-area="" asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a></p>
-            <p class="card-text">Starts at @($"₱{Model.StartingPrice:N2}") · @Model.TurnaroundDays day(s)</p>
+    <article class="rate-card">
+        <p class="rate-card-category">@Model.Category?.Name</p>
+        <h3 class="rate-card-title">
+            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="stretched-link">@Model.Title</a>
+        </h3>
+        @if (!hideFreelancer)
+        {
+            <p class="rate-card-by">
+                <partial name="_Avatar" model="new AvatarViewModel(Model.FreelancerId, Model.Freelancer?.FullName, 24)" />
+                <a asp-area="" asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a>
+            </p>
+        }
+        <div class="rate-card-terms">
+            <div>
+                <span class="price">@DisplayFormat.Peso(Model.StartingPrice)</span>
+                <span class="term-label">starting price</span>
+            </div>
+            <div class="text-end">
+                <span class="term-value">@DisplayFormat.Days(Model.TurnaroundDays)</span>
+                <span class="term-label">to deliver</span>
+            </div>
         </div>
-        <div class="card-footer bg-transparent">
-            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="btn btn-outline-primary btn-sm">View details</a>
-        </div>
-    </div>
+    </article>
 </div>

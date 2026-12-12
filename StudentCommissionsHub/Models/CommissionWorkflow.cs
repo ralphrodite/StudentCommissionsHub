@@ -51,16 +51,16 @@ public static class CommissionWorkflow
         };
     }
 
-    // Bootstrap color for the status badge.
+    // Bootstrap classes for the status badge: a light fill with dark text in the status colour.
     public static string BadgeClass(CommissionStatus status)
     {
         return status switch
         {
-            CommissionStatus.Pending => "bg-warning text-dark",
-            CommissionStatus.Accepted => "bg-info text-dark",
-            CommissionStatus.InProgress => "bg-primary",
-            CommissionStatus.Completed => "bg-success",
-            _ => "bg-secondary" // Declined, Cancelled
+            CommissionStatus.Pending => "bg-warning-subtle text-warning-emphasis",
+            CommissionStatus.Accepted => "bg-info-subtle text-info-emphasis",
+            CommissionStatus.InProgress => "bg-primary-subtle text-primary-emphasis",
+            CommissionStatus.Completed => "bg-success-subtle text-success-emphasis",
+            _ => "bg-secondary-subtle text-secondary-emphasis" // Declined, Cancelled
         };
     }
 }
