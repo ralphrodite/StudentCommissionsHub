@@ -39,6 +39,9 @@
         {
             <a asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-success">Request this service</a>
             <a asp-controller="Message" asp-action="Conversation" asp-route-id="@Model.FreelancerId" class="btn btn-outline-primary">Message freelancer</a>
+            <div class="mt-3">
+                <a asp-controller="Report" asp-action="CreateReport" asp-route-serviceId="@Model.ServiceId" class="link-danger small">Report this listing</a>
+            </div>
         }
         else if (User.Identity?.IsAuthenticated != true)
         {

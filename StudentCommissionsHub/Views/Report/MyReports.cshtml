@@ -1,0 +1,58 @@
+@model List<Report>
+@{
+    ViewData["Title"] = "My Reports";
+}
+
+<h1>My Reports</h1>
+<p class="text-muted">Reports you sent to the administrators and whether they were resolved.</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">You haven't reported anything. You can report a listing from its page, or a user from their profile.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>About</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var report in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@report.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td>
+                            @if (report.ReportedService != null)
+                            {
+                                <span class="text-muted">Listing:</span>
+                                <a asp-controller="Service" asp-action="ListingDetails" asp-route-id="@report.ReportedServiceId">@report.ReportedService.Title</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">User:</span>
+                                <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@report.ReportedUserId">@report.ReportedUser?.FullName</a>
+                            }
+                        </td>
+                        <td>@report.Reason</td>
+                        <td>
+                            @if (report.Status == ReportStatus.Open)
+                            {
+                                <span class="badge bg-warning text-dark">Open</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Resolved</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

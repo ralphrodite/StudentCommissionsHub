@@ -61,6 +61,7 @@
         {
             <div class="mt-3">
                 <a asp-controller="Message" asp-action="Conversation" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Send message</a>
+                <a asp-controller="Report" asp-action="CreateReport" asp-route-userId="@p.Id" class="btn btn-sm btn-outline-danger">Report user</a>
             </div>
         }
     </div>
