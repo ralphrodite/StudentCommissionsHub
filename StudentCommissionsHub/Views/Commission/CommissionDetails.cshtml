@@ -62,5 +62,43 @@
     </div>
 </div>
 
+@if (Model.Status == CommissionStatus.Completed)
+{
+    <h2 class="h5">Review</h2>
+    @if (Model.Review != null)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-warning fs-5">@ReviewDisplay.Stars(Model.Review.Rating)</span>
+                    <small class="text-muted">@Model.Review.CreatedAt.ToString("MMM d, yyyy")</small>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Review.Comment))
+                {
+                    <p class="mb-1" style="white-space: pre-line">@Model.Review.Comment</p>
+                }
+                <small class="text-muted">by @Model.Client?.FullName</small>
+                @if (isClient)
+                {
+                    <div class="mt-2">
+                        <a asp-controller="Review" asp-action="EditReview" asp-route-id="@Model.Review.ReviewId" class="btn btn-sm btn-outline-primary">Edit review</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (isClient)
+    {
+        <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center">
+            <span>This commission is completed. How was working with @Model.Service?.Freelancer?.FullName?</span>
+            <a asp-controller="Review" asp-action="CreateReview" asp-route-commissionId="@Model.CommissionRequestId" class="btn btn-primary btn-sm">Leave a review</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted mb-4">The client hasn't left a review yet.</p>
+    }
+}
+
 <h2 class="h5">Status History</h2>
 <partial name="_StatusHistory" model="Model.StatusLogs" />

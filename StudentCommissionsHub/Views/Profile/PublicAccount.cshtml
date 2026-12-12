@@ -96,7 +96,7 @@ else
         {
             <li class="list-group-item">
                 <div class="d-flex justify-content-between">
-                    <span class="text-warning">@(new string('★', review.Rating) + new string('☆', 5 - review.Rating))</span>
+                    <span class="text-warning">@ReviewDisplay.Stars(review.Rating)</span>
                     <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
                 </div>
                 @if (!string.IsNullOrEmpty(review.Comment))

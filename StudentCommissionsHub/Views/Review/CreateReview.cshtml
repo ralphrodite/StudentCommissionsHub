@@ -1,0 +1,17 @@
+@model ReviewFormViewModel
+@{
+    ViewData["Title"] = "Write a Review";
+}
+
+<h1>Write a Review</h1>
+<p class="text-muted">For <strong>@Model.FreelancerName</strong> · @Model.ServiceTitle</p>
+
+<form asp-action="CreateReview" method="post" class="col-lg-8">
+    <partial name="_ReviewForm" />
+    <button type="submit" class="btn btn-primary">Post review</button>
+    <a asp-controller="Commission" asp-action="CommissionDetails" asp-route-id="@Model.CommissionRequestId" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
