@@ -1,0 +1,16 @@
+@model Service
+
+@* One listing card. Used by the home page and by Browse Services. *@
+<div class="col">
+    <div class="card h-100 service-card">
+        <div class="card-body">
+            <span class="badge text-bg-secondary mb-2">@Model.Category?.Name</span>
+            <h3 class="h5 card-title">@Model.Title</h3>
+            <p class="card-text text-muted small">by <a asp-area="" asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a></p>
+            <p class="card-text">Starts at @($"₱{Model.StartingPrice:N2}") · @Model.TurnaroundDays day(s)</p>
+        </div>
+        <div class="card-footer bg-transparent">
+            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="btn btn-outline-primary btn-sm">View details</a>
+        </div>
+    </div>
+</div>

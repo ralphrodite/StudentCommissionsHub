@@ -32,19 +32,7 @@ else
     <div class="row row-cols-1 row-cols-md-3 g-3">
         @foreach (var service in Model.Results)
         {
-            <div class="col">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <span class="badge bg-secondary mb-2">@service.Category?.Name</span>
-                        <h5 class="card-title">@service.Title</h5>
-                        <p class="card-text text-muted small">by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@service.FreelancerId">@service.Freelancer?.FullName</a></p>
-                        <p class="card-text">Starts at @($"₱{service.StartingPrice:N2}") · @service.TurnaroundDays day(s)</p>
-                    </div>
-                    <div class="card-footer bg-transparent">
-                        <a asp-action="ListingDetails" asp-route-id="@service.ServiceId" class="btn btn-outline-primary btn-sm">View details</a>
-                    </div>
-                </div>
-            </div>
+            <partial name="_ServiceCard" model="service" />
         }
     </div>
 }
