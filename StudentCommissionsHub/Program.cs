@@ -8,7 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    // Retry when the database is briefly unavailable. Azure SQL's free database pauses when
+    // nobody uses it, and the first request after that has to wait for it to wake up.
+    options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
@@ -25,6 +27,14 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 var app = builder.Build();
+
+// Create or update the database tables when the app starts, so a new database
+// (such as the one on Azure) gets every migration without running Update-Database by hand.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+}
 await DbSeeder.SeedAdminAsync(app.Services);
 
 // Configure the HTTP request pipeline.
@@ -38,6 +48,10 @@ else
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Show a friendly page instead of a blank one when a page returns an error code,
+// for example 404 when a listing or profile doesn't exist.
+app.UseStatusCodePagesWithReExecute("/Home/StatusError", "?code={0}");
 
 app.UseHttpsRedirection();
 // Serves files created while the app runs (profile pictures in wwwroot/uploads).

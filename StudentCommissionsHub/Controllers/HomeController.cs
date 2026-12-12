@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentCommissionsHub.Data;
 using StudentCommissionsHub.Models;
@@ -71,6 +71,17 @@ namespace StudentCommissionsHub.Controllers
             return View();
         }
 
+        // GET: /Home/StatusError?code=404
+        // Shown by UseStatusCodePagesWithReExecute (Program.cs) when a page returns an error code.
+        // The original status code (such as 404) is still sent to the browser.
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult StatusError(int code)
+        {
+            return View(code);
+        }
+
+        // GET: /Home/Error
+        // Shown by UseExceptionHandler (Program.cs) when the app hits an unexpected error outside Development.
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
