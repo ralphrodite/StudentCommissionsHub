@@ -1,0 +1,65 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h1>Admin Dashboard</h1>
+<partial name="_AdminNav" />
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <a asp-action="ManageUsers" class="card h-100 text-decoration-none text-reset">
+            <div class="card-body">
+                <div class="display-6">@Model.StudentCount</div>
+                <div class="text-muted">Students (@Model.SuspendedCount suspended)</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-action="ManageListings" class="card h-100 text-decoration-none text-reset">
+            <div class="card-body">
+                <div class="display-6">@Model.ActiveListingCount</div>
+                <div class="text-muted">Visible listings (@Model.HiddenListingCount hidden)</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-action="ManageReports" class="card h-100 text-decoration-none text-reset @(Model.OpenReportCount > 0 ? "border-danger" : "")">
+            <div class="card-body">
+                <div class="display-6 @(Model.OpenReportCount > 0 ? "text-danger" : "")">@Model.OpenReportCount</div>
+                <div class="text-muted">Open reports</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="display-6">@Model.CommissionCount</div>
+                <div class="text-muted">Commissions (@Model.PendingCommissionCount pending, @Model.CompletedCommissionCount completed) · @Model.ReviewCount review(s)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">Latest open reports</h2>
+@if (!Model.RecentOpenReports.Any())
+{
+    <p class="text-muted">No open reports.</p>
+}
+else
+{
+    <ul class="list-group mb-2">
+        @foreach (var report in Model.RecentOpenReports)
+        {
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                    <strong>@report.Reason</strong>
+                    <small class="text-muted">@report.CreatedAt.ToString("MMM d, h:mm tt")</small>
+                </div>
+                <partial name="_ReportTarget" model="report" />
+                <small class="text-muted"> · reported by @report.Reporter?.FullName</small>
+            </li>
+        }
+    </ul>
+    <a asp-action="ManageReports">See all open reports &rarr;</a>
+}

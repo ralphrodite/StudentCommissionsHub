@@ -1,0 +1,90 @@
+@model List<AdminUserRow>
+@{
+    ViewData["Title"] = "Manage Users";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<h1>Manage Users</h1>
+<partial name="_AdminNav" />
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name or email" aria-label="Search by name or email" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="ManageUsers" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No students found.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th class="text-center">Listings</th>
+                    <th class="text-center">Open reports</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    var u = row.User;
+                    <tr>
+                        <td><a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@u.Id">@u.FullName</a></td>
+                        <td>@u.Email</td>
+                        <td class="text-nowrap">@u.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td class="text-center">@row.ListingCount</td>
+                        <td class="text-center">
+                            @if (row.OpenReportCount > 0)
+                            {
+                                <span class="badge bg-danger">@row.OpenReportCount</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">0</span>
+                            }
+                        </td>
+                        <td>
+                            @if (u.IsSuspended)
+                            {
+                                <span class="badge bg-danger">Suspended</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (u.IsSuspended)
+                            {
+                                <form asp-action="ReactivateUser" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="SuspendUser" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Suspend this student? They will be logged out and their listings hidden.');">Suspend</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

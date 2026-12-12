@@ -1,0 +1,73 @@
+@model List<Report>
+@{
+    ViewData["Title"] = "Manage Reports";
+    string status = ViewBag.Status ?? "";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<h1>Manage Reports</h1>
+<partial name="_AdminNav" />
+
+<div class="btn-group mb-3" role="group" aria-label="Filter reports">
+    <a asp-action="ManageReports" asp-route-status="Open" class="btn btn-outline-secondary @(status == "Open" ? "active" : "")">Open</a>
+    <a asp-action="ManageReports" asp-route-status="Resolved" class="btn btn-outline-secondary @(status == "Resolved" ? "active" : "")">Resolved</a>
+    <a asp-action="ManageReports" asp-route-status="All" class="btn btn-outline-secondary @(status != "Open" && status != "Resolved" ? "active" : "")">All</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No reports here.</p>
+}
+else
+{
+    @foreach (var report in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h2 class="h6 mb-1">@report.Reason</h2>
+                        <partial name="_ReportTarget" model="report" />
+                    </div>
+                    @if (report.Status == ReportStatus.Open)
+                    {
+                        <span class="badge bg-warning text-dark">Open</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Resolved</span>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(report.Details))
+                {
+                    <p class="mt-2 mb-1" style="white-space: pre-line">@report.Details</p>
+                }
+                <small class="text-muted">Reported by @report.Reporter?.FullName on @report.CreatedAt.ToString("MMM d, yyyy h:mm tt")</small>
+
+                @if (report.Status == ReportStatus.Open)
+                {
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+                        @if (report.ReportedService?.IsActive == true)
+                        {
+                            <form asp-action="HideListing" asp-route-id="@report.ReportedServiceId" method="post">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hide listing</button>
+                            </form>
+                        }
+                        @if (report.ReportedUser != null && !report.ReportedUser.IsSuspended)
+                        {
+                            <form asp-action="SuspendUser" asp-route-id="@report.ReportedUserId" method="post">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Suspend this student? They will be logged out and their listings hidden.');">Suspend user</button>
+                            </form>
+                        }
+                        <form asp-action="ResolveReport" asp-route-id="@report.ReportId" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Mark as resolved</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}

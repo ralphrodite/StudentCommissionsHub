@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StudentCommissionsHub.Data;
 using StudentCommissionsHub.Models;
@@ -15,6 +15,11 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+
+// Re-check logged-in users every minute, so a suspended student is signed out quickly
+// (the admin's Suspend button changes their security stamp).
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 var app = builder.Build();
 await DbSeeder.SeedAdminAsync(app.Services);

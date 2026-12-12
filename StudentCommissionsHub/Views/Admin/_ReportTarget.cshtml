@@ -1,0 +1,18 @@
+@model Report
+
+@if (Model.ReportedService != null)
+{
+    <span class="text-muted">Listing:</span>
+    <a asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ReportedServiceId">@Model.ReportedService.Title</a>
+    @if (!Model.ReportedService.IsActive)
+    {
+        <span class="badge bg-secondary">Hidden</span>
+    }
+    <br />
+}
+<span class="text-muted">User:</span>
+<a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.ReportedUserId">@Model.ReportedUser?.FullName</a>
+@if (Model.ReportedUser?.IsSuspended == true)
+{
+    <span class="badge bg-danger">Suspended</span>
+}
