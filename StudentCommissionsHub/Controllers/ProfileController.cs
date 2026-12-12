@@ -14,11 +14,13 @@ namespace StudentCommissionsHub.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ProfilePhotoStore _photos;
 
-        public ProfileController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public ProfileController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, ProfilePhotoStore photos)
         {
             _context = context;
             _userManager = userManager;
+            _photos = photos;
         }
 
         // GET: /Profile/MyAccount
@@ -103,6 +105,38 @@ namespace StudentCommissionsHub.Controllers
 
             TempData["Message"] = "Your profile was updated.";
             return RedirectToAction(nameof(MyAccount));
+        }
+
+        // POST: /Profile/UploadPhoto
+        // Saves or replaces the student's profile picture (JPG or PNG, up to 2 MB).
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        // The request may be up to 10 MB, so a big phone photo gets the "2 MB or smaller" message
+        // instead of a connection error. The 2 MB rule itself is checked in ProfilePhotoStore.
+        [RequestSizeLimit(10 * 1024 * 1024)]
+        public async Task<IActionResult> UploadPhoto(IFormFile? photo)
+        {
+            var userId = _userManager.GetUserId(User)!;
+            var error = await _photos.SaveAsync(userId, photo);
+            if (error != null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Message"] = "Your profile picture was updated.";
+            }
+            return RedirectToAction(nameof(EditProfile));
+        }
+
+        // POST: /Profile/RemovePhoto
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RemovePhoto()
+        {
+            _photos.Delete(_userManager.GetUserId(User)!);
+            TempData["Message"] = "Your profile picture was removed.";
+            return RedirectToAction(nameof(EditProfile));
         }
 
         // GET: /Profile/PublicAccount/{userId}

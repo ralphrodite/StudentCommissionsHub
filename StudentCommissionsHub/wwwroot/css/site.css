@@ -72,3 +72,19 @@ html {
     transform: none;
   }
 }
+
+/* Profile pictures (Views/Shared/_Avatar.cshtml) */
+.avatar {
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-weight: 600;
+}

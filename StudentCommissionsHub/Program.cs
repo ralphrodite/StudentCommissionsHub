@@ -16,6 +16,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
+// Saves profile pictures as files in wwwroot/uploads/profiles.
+builder.Services.AddSingleton<ProfilePhotoStore>();
+
 // Re-check logged-in users every minute, so a suspended student is signed out quickly
 // (the admin's Suspend button changes their security stamp).
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
@@ -37,6 +40,9 @@ else
 }
 
 app.UseHttpsRedirection();
+// Serves files created while the app runs (profile pictures in wwwroot/uploads).
+// MapStaticAssets below only serves files that existed when the app was built.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();

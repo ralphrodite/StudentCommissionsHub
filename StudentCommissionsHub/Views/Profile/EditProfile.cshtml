@@ -1,9 +1,38 @@
 ﻿@model ProfileFormViewModel
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject StudentCommissionsHub.Data.ProfilePhotoStore Photos
 @{
     ViewData["Title"] = "Edit Profile";
 }
 
 <h1>Edit Profile</h1>
+
+@{
+    var userId = UserManager.GetUserId(User)!;
+    var hasPhoto = Photos.GetUrl(userId) != null;
+}
+<section class="col-lg-8 mb-4" aria-labelledby="photo-heading">
+    <h2 id="photo-heading" class="h5">Profile picture</h2>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <partial name="_Avatar" model="new AvatarViewModel(userId, Model.FullName, 96)" />
+        <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" id="photo-form" class="d-flex flex-wrap align-items-center gap-2">
+            <label for="photo" class="visually-hidden">Choose a photo</label>
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png" class="form-control" style="max-width: 18rem" required />
+            <button type="submit" class="btn btn-outline-primary">Upload</button>
+        </form>
+        @if (hasPhoto)
+        {
+            <form asp-action="RemovePhoto" method="post">
+                <button type="submit" class="btn btn-link text-danger">Remove photo</button>
+            </form>
+        }
+    </div>
+    <div class="form-text">JPG or PNG, up to 2 MB.</div>
+    <div id="photo-error" class="text-danger small" role="alert"></div>
+</section>
+
+<h2 class="h5">Profile details</h2>
 
 <form asp-action="EditProfile" method="post" class="col-lg-8">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -53,4 +82,17 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Stop a photo that is too big before it is uploaded. The server checks it again.
+        document.getElementById('photo-form').addEventListener('submit', function (event) {
+            var file = document.getElementById('photo').files[0];
+            var error = document.getElementById('photo-error');
+            if (file && file.size > @StudentCommissionsHub.Data.ProfilePhotoStore.MaxBytes) {
+                event.preventDefault();
+                error.textContent = 'The photo must be 2 MB or smaller.';
+            } else {
+                error.textContent = '';
+            }
+        });
+    </script>
 }

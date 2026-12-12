@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Profile pictures uploaded while running the app (never commit users' photos)
+StudentCommissionsHub/wwwroot/uploads/
