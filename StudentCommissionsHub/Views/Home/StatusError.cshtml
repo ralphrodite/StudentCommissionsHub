@@ -1,0 +1,23 @@
+@model int
+@{
+    // Friendly page for error status codes (see UseStatusCodePagesWithReExecute in Program.cs).
+    var (title, message) = Model switch
+    {
+        404 => ("Page not found", "The page you're looking for doesn't exist, was removed, or isn't available."),
+        403 => ("Access denied", "You don't have permission to open this page."),
+        400 => ("Something went wrong", "The request couldn't be completed. Go back, reload the page and try again."),
+        _ => ("Something went wrong", "Sorry, this page couldn't be shown right now. Please try again in a moment.")
+    };
+    ViewData["Title"] = title;
+}
+
+<div class="row justify-content-center text-center py-5">
+    <div class="col-md-8 col-lg-6">
+        <p class="display-1 fw-bold text-primary mb-0">@Model</p>
+        <h1 class="h3">@title</h1>
+        <p class="text-muted">@message</p>
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Go to Home</a>
+        <a asp-area="" asp-controller="Service" asp-action="SearchServices" class="btn btn-outline-primary">Browse services</a>
+        <p class="small text-muted mt-4">Still stuck? See <a asp-area="" asp-controller="Home" asp-action="Help">Help</a>.</p>
+    </div>
+</div>
