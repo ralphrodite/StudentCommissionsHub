@@ -5,15 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Student Commissions Hub</title>
     <script type="importmap"></script>
+    <link rel="preload" href="~/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/StudentCommissionsHub.styles.css" asp-append-version="true" />
 </head>
+@{
+    // Marks the menu item of the page you're on (gold bar, and aria-current for screen readers).
+    var currentController = ViewContext.RouteData.Values["controller"] as string;
+    var currentAction = ViewContext.RouteData.Values["action"] as string;
+    bool IsCurrent(string controller, params string[] actions) =>
+        currentController == controller && (actions.Length == 0 || actions.Contains(currentAction));
+    string? ActiveClass(bool current) => current ? "active" : null;
+    string? AriaCurrent(bool current) => current ? "page" : null;
+
+    var onBrowse = IsCurrent("Service", "SearchServices", "ListingDetails");
+    var onListings = IsCurrent("Service", "MyListings", "CreateListing", "EditListing", "DeleteListing");
+    var onCommissions = IsCurrent("Commission");
+    var onAdmin = IsCurrent("Admin");
+    var onHelp = IsCurrent("Home", "Help");
+}
 <body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-4">
+    <header class="site-header mb-4">
+        <nav class="navbar navbar-expand-lg">
             <div class="container">
-                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">Student Commissions Hub</a>
+                <a class="navbar-brand wordmark" asp-area="" asp-controller="Home" asp-action="Index">Student Commissions Hub</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -21,15 +37,15 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Service" asp-action="SearchServices">Browse Services</a>
+                            <a class="nav-link @ActiveClass(onBrowse)" aria-current="@AriaCurrent(onBrowse)" asp-area="" asp-controller="Service" asp-action="SearchServices">Browse Services</a>
                         </li>
                         @if (User.IsInRole("Student"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Service" asp-action="MyListings">My Listings</a>
+                                <a class="nav-link @ActiveClass(onListings)" aria-current="@AriaCurrent(onListings)" asp-area="" asp-controller="Service" asp-action="MyListings">My Listings</a>
                             </li>
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" id="commissionsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Commissions</a>
+                                <a class="nav-link dropdown-toggle @ActiveClass(onCommissions)" href="#" id="commissionsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Commissions</a>
                                 <ul class="dropdown-menu" aria-labelledby="commissionsMenu">
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Commission" asp-action="MyRequests">My Requests</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Commission" asp-action="IncomingRequests">Incoming Requests</a></li>
@@ -42,11 +58,11 @@
                         @if (User.IsInRole("Administrator"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Dashboard">Admin Panel</a>
+                                <a class="nav-link @ActiveClass(onAdmin)" aria-current="@AriaCurrent(onAdmin)" asp-area="" asp-controller="Admin" asp-action="Dashboard">Admin Panel</a>
                             </li>
                         }
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Help">Help</a>
+                            <a class="nav-link @ActiveClass(onHelp)" aria-current="@AriaCurrent(onHelp)" asp-area="" asp-controller="Home" asp-action="Help">Help</a>
                         </li>
                     </ul>
                     <partial name="_LoginPartial" />
@@ -55,7 +71,7 @@
         </nav>
     </header>
     <div class="container flex-grow-1">
-        <main role="main" class="pb-4">
+        <main role="main" class="pb-5">
             @if (TempData["Message"] != null)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -74,14 +90,17 @@
         </main>
     </div>
 
-    <footer class="border-top bg-white text-muted py-3 mt-4">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 small">
-            <span>&copy; 2026 Student Commissions Hub</span>
-            <nav aria-label="Footer">
-                <a class="text-muted me-3" asp-area="" asp-controller="Home" asp-action="About">About</a>
-                <a class="text-muted me-3" asp-area="" asp-controller="Home" asp-action="Help">Help</a>
-                <a class="text-muted me-3" asp-area="" asp-controller="Home" asp-action="Terms">Terms of Use</a>
-                <a class="text-muted" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="site-footer py-4 mt-4">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-3 small">
+            <div>
+                <div class="fw-semibold">Student Commissions Hub</div>
+                <div>A COMP 019 class project for PUP students. Not an official PUP website.</div>
+            </div>
+            <nav aria-label="Footer" class="d-flex flex-wrap gap-3 align-items-start">
+                <a asp-area="" asp-controller="Home" asp-action="About">About</a>
+                <a asp-area="" asp-controller="Home" asp-action="Help">Help</a>
+                <a asp-area="" asp-controller="Home" asp-action="Terms">Terms of Use</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
             </nav>
         </div>
     </footer>

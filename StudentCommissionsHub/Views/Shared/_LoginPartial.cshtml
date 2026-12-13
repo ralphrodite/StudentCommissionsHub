@@ -2,7 +2,7 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-lg-center">
     @if (SignInManager.IsSignedIn(User))
     {
         var currentUser = await UserManager.GetUserAsync(User);
@@ -35,7 +35,7 @@
         <li class="nav-item">
             <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a>
         </li>
-        <li class="nav-item ms-lg-2">
+        <li class="nav-item ms-lg-2 mb-3 mb-lg-0">
             <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Register</a>
         </li>
     }

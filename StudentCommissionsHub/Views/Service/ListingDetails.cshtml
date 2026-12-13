@@ -2,75 +2,116 @@
 @{
     ViewData["Title"] = Model.Title;
     var reviews = (List<Review>)ViewBag.Reviews;
+    var freelancer = Model.Freelancer;
 }
 
-<a asp-action="SearchServices" class="btn btn-link px-0 mb-2">&larr; Back to Search Services</a>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="SearchServices">Search services</a></li>
+        <li class="breadcrumb-item"><a asp-action="SearchServices" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
 
-<div class="card">
-    <div class="card-body">
-        <span class="badge bg-secondary mb-2">@Model.Category?.Name</span>
-        @if (!Model.IsActive)
-        {
-            <span class="badge bg-warning text-dark mb-2">Hidden</span>
-        }
-        <h1 class="h3">@Model.Title</h1>
-        <p class="text-muted"><partial name="_Avatar" model="new AvatarViewModel(Model.FreelancerId, Model.Freelancer?.FullName, 28)" /> by <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a> · posted @Model.CreatedAt.ToString("MMM d, yyyy")
-            @if (reviews.Any())
+@if (!Model.IsActive)
+{
+    <div class="alert alert-warning">This listing is hidden, so other students can't see it.</div>
+}
+<h1 class="mb-3">@Model.Title</h1>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <partial name="_Avatar" model="new AvatarViewModel(Model.FreelancerId, freelancer?.FullName, 44)" />
+    <div>
+        <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId" class="fw-semibold">@freelancer?.FullName</a>
+        <div class="small text-muted">
+            @if (!string.IsNullOrEmpty(freelancer?.Program))
             {
-                <span> · <span class="text-warning">★</span> @reviews.Average(r => r.Rating).ToString("0.0") (@reviews.Count review(s))</span>
+                <span>@freelancer.Program</span><br />
             }
-        </p>
-
-        <dl class="row">
-            <dt class="col-sm-3">Starting price</dt>
-            <dd class="col-sm-9">@($"₱{Model.StartingPrice:N2}")</dd>
-            <dt class="col-sm-3">Turnaround</dt>
-            <dd class="col-sm-9">@Model.TurnaroundDays day(s)</dd>
-        </dl>
-
-        <p style="white-space: pre-line">@Model.Description</p>
-
-        @if (ViewBag.IsOwner == true)
-        {
-            <a asp-action="EditListing" asp-route-id="@Model.ServiceId" class="btn btn-primary">Edit</a>
-            <a asp-action="DeleteListing" asp-route-id="@Model.ServiceId" class="btn btn-outline-danger">Delete</a>
-        }
-        else if (User.IsInRole("Student"))
-        {
-            <a asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-success">Request this service</a>
-            <a asp-controller="Message" asp-action="Conversation" asp-route-id="@Model.FreelancerId" class="btn btn-outline-primary">Message freelancer</a>
-            <div class="mt-3">
-                <a asp-controller="Report" asp-action="CreateReport" asp-route-serviceId="@Model.ServiceId" class="link-danger small">Report this listing</a>
-            </div>
-        }
-        else if (User.Identity?.IsAuthenticated != true)
-        {
-            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("ListingDetails", new { id = Model.ServiceId })" class="btn btn-outline-success">Log in to request this service</a>
-        }
+            Posted @Model.CreatedAt.ToString("MMM d, yyyy")
+        </div>
     </div>
 </div>
 
-<h2 class="h5 mt-4">Reviews</h2>
-@if (!reviews.Any())
-{
-    <p class="text-muted">No reviews for this service yet.</p>
-}
-else
-{
-    <ul class="list-group">
-        @foreach (var review in reviews)
+@* On phones the price box (aside) moves above the description. *@
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-8">
+        <h2 class="h4">About this service</h2>
+        <p class="pre-line measure mb-5">@Model.Description</p>
+
+        <h2 class="h4">Reviews</h2>
+        @if (!reviews.Any())
         {
-            <li class="list-group-item">
-                <div class="d-flex justify-content-between">
-                    <span class="text-warning">@ReviewDisplay.Stars(review.Rating)</span>
-                    <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
-                </div>
-                @if (!string.IsNullOrEmpty(review.Comment))
-                {
-                    <p class="mb-1" style="white-space: pre-line">@review.Comment</p>
-                }
-                <small class="text-muted">@review.Reviewer?.FullName</small>
-            </li>
+            <p class="text-muted">No reviews for this service yet.</p>
         }
-    </ul>
-}
+        else
+        {
+            <ul class="list-group">
+                @foreach (var review in reviews)
+                {
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="stars" aria-label="@review.Rating out of 5 stars">@ReviewDisplay.Stars(review.Rating)</span>
+                            <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <p class="mb-1 pre-line">@review.Comment</p>
+                        }
+                        <small class="text-muted">@review.Reviewer?.FullName</small>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <aside class="col-lg-4 order-first order-lg-last">
+        <div class="order-box sticky-lg-top" style="top: 1.5rem;">
+            <div class="price">@DisplayFormat.Peso(Model.StartingPrice)</div>
+            <div class="term-label">starting price</div>
+
+            <dl class="order-terms">
+                <dt>Delivery</dt>
+                <dd>@DisplayFormat.Days(Model.TurnaroundDays)</dd>
+                <dt>Category</dt>
+                <dd>@Model.Category?.Name</dd>
+                <dt>Rating</dt>
+                <dd>
+                    @if (reviews.Any())
+                    {
+                        <span class="stars" aria-hidden="true">★</span> @reviews.Average(r => r.Rating).ToString("0.0")
+                        <span class="fw-normal text-muted">(@(reviews.Count == 1 ? "1 review" : $"{reviews.Count} reviews"))</span>
+                    }
+                    else
+                    {
+                        <span class="fw-normal text-muted">No reviews yet</span>
+                    }
+                </dd>
+            </dl>
+
+            @if (ViewBag.IsOwner == true)
+            {
+                <div class="d-grid gap-2">
+                    <a asp-action="EditListing" asp-route-id="@Model.ServiceId" class="btn btn-primary">Edit listing</a>
+                    <a asp-action="DeleteListing" asp-route-id="@Model.ServiceId" class="btn btn-outline-danger">Delete listing</a>
+                </div>
+            }
+            else if (User.IsInRole("Student"))
+            {
+                <div class="d-grid gap-2">
+                    <a asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-primary btn-lg">Request this service</a>
+                    <a asp-controller="Message" asp-action="Conversation" asp-route-id="@Model.FreelancerId" class="btn btn-outline-primary">Message @(freelancer?.FullName?.Split(' ')[0] ?? "the freelancer")</a>
+                </div>
+                <p class="small text-muted mt-3 mb-0">You agree on the final price with the freelancer. Payment happens outside the site.</p>
+                <p class="small mt-2 mb-0"><a asp-controller="Report" asp-action="CreateReport" asp-route-serviceId="@Model.ServiceId" class="link-danger">Report this listing</a></p>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <div class="d-grid">
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("ListingDetails", new { id = Model.ServiceId })" class="btn btn-primary btn-lg">Log in to request</a>
+                </div>
+                <p class="small text-muted mt-3 mb-0">New here? <a asp-area="Identity" asp-page="/Account/Register">Register</a> with your name and email.</p>
+            }
+        </div>
+    </aside>
+</div>

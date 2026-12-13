@@ -1,24 +1,27 @@
 ﻿@model IEnumerable<StatusLog>
 
-<ul class="list-group">
+@* Every status change of a commission, oldest first. The last dot (the current status) is filled in. *@
+<ol class="timeline">
     @foreach (var log in Model.OrderBy(l => l.ChangedAt))
     {
-        <li class="list-group-item">
-            <div class="d-flex justify-content-between">
+        <li class="timeline-item">
+            <div class="d-flex flex-wrap justify-content-between gap-2">
                 <span>
-                    @if (log.OldStatus.HasValue)
-                    {
-                        <span>@CommissionWorkflow.Label(log.OldStatus.Value) &rarr;</span>
-                    }
                     <strong>@CommissionWorkflow.Label(log.NewStatus)</strong>
-                    <span class="text-muted">by @log.ChangedBy?.FullName</span>
+                    <span class="text-muted">
+                        @if (log.OldStatus.HasValue)
+                        {
+                            <text>from @CommissionWorkflow.Label(log.OldStatus.Value), </text>
+                        }
+                        by @log.ChangedBy?.FullName
+                    </span>
                 </span>
-                <small class="text-muted">@log.ChangedAt.ToString("MMM d, yyyy h:mm tt")</small>
+                <time class="small text-muted" datetime="@log.ChangedAt.ToString("s")">@log.ChangedAt.ToString("MMM d, yyyy h:mm tt")</time>
             </div>
             @if (!string.IsNullOrEmpty(log.Note))
             {
-                <div class="small text-muted mt-1">@log.Note</div>
+                <p class="small mb-0 mt-1 pre-line">@log.Note</p>
             }
         </li>
     }
-</ul>
+</ol>

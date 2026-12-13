@@ -22,7 +22,7 @@ else
                         @item.OtherUser.FullName
                         @if (item.UnreadCount > 0)
                         {
-                            <span class="badge rounded-pill bg-danger ms-1">@item.UnreadCount new</span>
+                            <span class="badge badge-count ms-1">@item.UnreadCount new</span>
                         }
                     </span>
                     <small class="text-muted">@item.LastMessage.SentAt.ToString("MMM d, h:mm tt")</small>

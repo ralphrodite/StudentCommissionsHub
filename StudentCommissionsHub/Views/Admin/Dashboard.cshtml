@@ -1,4 +1,4 @@
-@model AdminDashboardViewModel
+﻿@model AdminDashboardViewModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
@@ -35,7 +35,7 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="display-6">@Model.CommissionCount</div>
-                <div class="text-muted">Commissions (@Model.PendingCommissionCount pending, @Model.CompletedCommissionCount completed) · @Model.ReviewCount review(s)</div>
+                <div class="text-muted">Commissions (@Model.PendingCommissionCount pending, @Model.CompletedCommissionCount completed), @Model.ReviewCount review(s)</div>
             </div>
         </div>
     </div>
@@ -57,9 +57,9 @@ else
                     <small class="text-muted">@report.CreatedAt.ToString("MMM d, h:mm tt")</small>
                 </div>
                 <partial name="_ReportTarget" model="report" />
-                <small class="text-muted"> · reported by @report.Reporter?.FullName</small>
+                <small class="text-muted d-block">Reported by @report.Reporter?.FullName</small>
             </li>
         }
     </ul>
-    <a asp-action="ManageReports">See all open reports &rarr;</a>
+    <a asp-action="ManageReports">See all open reports</a>
 }

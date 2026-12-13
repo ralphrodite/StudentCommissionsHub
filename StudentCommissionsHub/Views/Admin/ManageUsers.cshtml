@@ -48,7 +48,7 @@ else
                         <td class="text-center">
                             @if (row.OpenReportCount > 0)
                             {
-                                <span class="badge bg-danger">@row.OpenReportCount</span>
+                                <span class="badge bg-danger-subtle text-danger-emphasis">@row.OpenReportCount</span>
                             }
                             else
                             {
@@ -58,11 +58,11 @@ else
                         <td>
                             @if (u.IsSuspended)
                             {
-                                <span class="badge bg-danger">Suspended</span>
+                                <span class="badge bg-danger-subtle text-danger-emphasis">Suspended</span>
                             }
                             else
                             {
-                                <span class="badge bg-success">Active</span>
+                                <span class="badge bg-success-subtle text-success-emphasis">Active</span>
                             }
                         </td>
                         <td class="text-end">

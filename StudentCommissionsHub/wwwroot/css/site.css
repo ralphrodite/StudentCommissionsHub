@@ -1,22 +1,208 @@
-html {
-  font-size: 14px;
+/* ==========================================================================
+   Student Commissions Hub theme
+   Sits on top of Bootstrap 5.3 (wwwroot/lib/bootstrap). Bootstrap is compiled,
+   so the theme changes Bootstrap's CSS variables instead of its Sass files.
+
+   Colours: PUP maroon and gold, on white and light grey.
+   Type:    Archivo for headings and prices, Atkinson Hyperlegible Next for text.
+   Shape:   6px on buttons and inputs, 10px on panels, pills on tags. No shadows
+            except on dropdown menus.
+   ========================================================================== */
+
+/* ---------- Fonts (self-hosted, SIL Open Font License: see wwwroot/fonts) ---------- */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+/* The latin-ext file has the peso sign (U+20B1). */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Colours and Bootstrap variables ---------- */
+
+:root {
+  --brand-maroon: #7a1c24;
+  --brand-maroon-dark: #5e141b;
+  --brand-maroon-darker: #4a1016;
+  --brand-maroon-tint: #f6e9ea;
+  --brand-gold: #f3b229;
+  --brand-gold-dark: #a87400; /* for stars on white: gold itself is too light */
+  --brand-surface: #f4f5f6;
+  --brand-line: #e2e2e0;
+  --font-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+
+  --bs-primary: var(--brand-maroon);
+  --bs-primary-rgb: 122, 28, 36;
+  --bs-primary-text-emphasis: var(--brand-maroon-darker);
+  --bs-primary-bg-subtle: var(--brand-maroon-tint);
+  --bs-primary-border-subtle: #e2c2c5;
+
+  --bs-link-color: var(--brand-maroon);
+  --bs-link-color-rgb: 122, 28, 36;
+  --bs-link-hover-color: var(--brand-maroon-dark);
+  --bs-link-hover-color-rgb: 94, 20, 27;
+
+  --bs-body-font-family: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --bs-body-line-height: 1.55;
+  --bs-border-color: var(--brand-line);
+  --bs-tertiary-bg: var(--brand-surface);
+  --bs-focus-ring-color: rgba(122, 28, 36, .35);
+
+  --bs-border-radius: 6px;
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius-lg: 10px;
+  --bs-border-radius-xl: 14px;
+}
+
+::selection {
+  background-color: var(--brand-gold);
+  color: #212529;
+}
+
+/* ---------- Type ---------- */
+/* Scale (ratio 1.25): 16, 20, 25, 31, 39, 49 px. */
+
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6, .font-display {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+
+h1, .h1 {
+  font-size: clamp(1.9375rem, 1.6rem + 1.2vw, 2.4375rem);
+  font-weight: 800;
+  font-stretch: 108%;
+}
+
+h2, .h2 { font-size: 1.9375rem; font-weight: 750; }
+h3, .h3 { font-size: 1.5625rem; font-weight: 700; }
+h4, .h4 { font-size: 1.25rem; font-weight: 700; }
+h5, .h5 { font-size: 1.0625rem; font-weight: 700; }
+h6, .h6 { font-size: 1rem; font-weight: 650; }
+
+/* The home page headline. The big type is the one bold thing in the design. */
+.display-title {
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.0625rem);
+  font-weight: 850;
+  font-stretch: 115%;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  max-width: 16ch;
+}
+
+.lead-text {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-width: 34em;
+}
+
+/* Big numbers on the admin dashboard. */
+.display-6 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* Keep running text at a comfortable line length. */
+.measure {
+  max-width: 68ch;
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+/* ---------- Buttons, forms, menus ---------- */
+
+.btn {
+  font-weight: 600;
+  transition: color .12s ease, background-color .12s ease, border-color .12s ease;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brand-maroon);
+  --bs-btn-border-color: var(--brand-maroon);
+  --bs-btn-hover-bg: var(--brand-maroon-dark);
+  --bs-btn-hover-border-color: var(--brand-maroon-dark);
+  --bs-btn-active-bg: var(--brand-maroon-darker);
+  --bs-btn-active-border-color: var(--brand-maroon-darker);
+  --bs-btn-disabled-bg: var(--brand-maroon);
+  --bs-btn-disabled-border-color: var(--brand-maroon);
+  --bs-btn-focus-shadow-rgb: 122, 28, 36;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand-maroon);
+  --bs-btn-border-color: var(--brand-maroon);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-maroon);
+  --bs-btn-hover-border-color: var(--brand-maroon);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-maroon-dark);
+  --bs-btn-active-border-color: var(--brand-maroon-dark);
+  --bs-btn-disabled-color: var(--brand-maroon);
+  --bs-btn-disabled-border-color: var(--brand-maroon);
+  --bs-btn-focus-shadow-rgb: 122, 28, 36;
+}
+
+/* One focus style for everything you can tab to. */
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--brand-maroon);
+  box-shadow: 0 0 0 .2rem #fff, 0 0 0 .35rem var(--brand-maroon);
+  outline: 0;
+}
+
+a:focus-visible,
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+.dropdown-item:focus-visible {
+  outline: 2px solid var(--brand-maroon);
   outline-offset: 2px;
   border-radius: 2px;
   box-shadow: none;
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+.form-check-input:checked {
+  background-color: var(--brand-maroon);
+  border-color: var(--brand-maroon);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -28,52 +214,425 @@ html {
   text-align: start;
 }
 
-/* Brand name in the navbar uses the primary blue. */
-.navbar {
-  --bs-navbar-brand-color: var(--bs-primary);
-  --bs-navbar-brand-hover-color: var(--bs-primary);
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--brand-maroon);
 }
 
-/* Home page */
-.hero {
-  background: linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, var(--bs-body-bg) 100%);
-  border: 1px solid var(--bs-primary-border-subtle);
+.list-group {
+  --bs-list-group-action-color: var(--bs-body-color);
+  --bs-list-group-active-bg: var(--brand-maroon);
+  --bs-list-group-active-border-color: var(--brand-maroon);
 }
 
-.step-number {
-  display: inline-block;
-  width: 1.75rem;
-  height: 1.75rem;
-  line-height: 1.75rem;
-  margin-bottom: .5rem;
-  border-radius: 50%;
-  background-color: var(--bs-primary);
-  color: #fff;
-  text-align: center;
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--brand-maroon);
+  --bs-dropdown-border-color: var(--brand-line);
+  box-shadow: 0 .5rem 1.25rem rgba(33, 37, 41, .08);
+}
+
+.badge {
+  --bs-badge-border-radius: 50rem;
+  --bs-badge-font-weight: 600;
+}
+
+/* Unread message count: gold with dark text. */
+.badge-count {
+  background-color: var(--brand-gold);
+  color: #212529;
+}
+
+.card {
+  --bs-card-border-color: var(--brand-line);
+}
+
+.table > thead th {
+  background-color: var(--brand-surface);
   font-weight: 600;
 }
 
-/* Cards that are links lift a little on hover and keyboard focus. */
-.category-card, .service-card {
-  transition: box-shadow .15s ease-in-out, transform .15s ease-in-out;
+.breadcrumb {
+  --bs-breadcrumb-margin-bottom: 1.25rem;
+  font-size: .9375rem;
 }
 
-.category-card:hover, .category-card:focus-visible, .service-card:hover {
-  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
-  transform: translateY(-2px);
+/* ---------- Header and footer ---------- */
+
+.site-header {
+  background-color: #fff;
+  border-bottom: 1px solid var(--brand-line);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .category-card, .service-card {
-    transition: none;
+.navbar {
+  --bs-navbar-padding-y: 0;
+  --bs-navbar-color: #3d4247;
+  --bs-navbar-hover-color: var(--brand-maroon);
+  --bs-navbar-active-color: #212529;
+}
+
+.navbar-brand.wordmark {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 112%;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
+  color: var(--brand-maroon);
+  padding-block: .9rem;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-brand.wordmark {
+    font-size: 1rem;
+    font-stretch: 100%;
+  }
+}
+
+.navbar-brand.wordmark:hover {
+  color: var(--brand-maroon-dark);
+}
+
+.navbar .nav-link {
+  font-weight: 600;
+}
+
+/* The page you're on gets a gold bar under its menu item (beside it on phones). */
+@media (min-width: 992px) {
+  .navbar-nav > .nav-item > .nav-link {
+    padding-block: 1.15rem;
   }
 
-  .category-card:hover, .category-card:focus-visible, .service-card:hover {
-    transform: none;
+  .navbar-nav > .nav-item > .nav-link.active {
+    box-shadow: inset 0 -4px 0 var(--brand-gold);
   }
 }
 
-/* Profile pictures (Views/Shared/_Avatar.cshtml) */
+@media (max-width: 991.98px) {
+  .navbar-nav > .nav-item > .nav-link.active {
+    box-shadow: inset 4px 0 0 var(--brand-gold);
+    padding-left: .75rem;
+  }
+}
+
+.site-footer {
+  background-color: var(--brand-surface);
+  border-top: 1px solid var(--brand-line);
+  color: #50565c;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+.site-footer a:hover {
+  color: var(--brand-maroon);
+}
+
+/* ---------- Home page ---------- */
+
+.home-hero {
+  padding-block: 1.5rem 3rem;
+}
+
+.home-section {
+  padding-block: 3rem;
+  border-top: 1px solid var(--brand-line);
+}
+
+.category-board {
+  border-top: 2px solid #212529;
+}
+
+.category-board li {
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.category-board a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .85rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.category-board a:hover .category-name {
+  color: var(--brand-maroon);
+  text-decoration: underline;
+}
+
+.category-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.category-count {
+  color: #50565c;
+  white-space: nowrap;
+}
+
+.step-number {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 115%;
+  font-size: 2.4375rem;
+  line-height: 1;
+  color: var(--brand-maroon);
+  margin-bottom: .5rem;
+}
+
+/* ---------- Listing card ("rate card") ---------- */
+/* Reads like the rate cards students post when they open commissions: what, who, how much, how long. */
+
+.rate-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.125rem 1.25rem 1rem;
+  background-color: #fff;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--bs-border-radius-lg);
+  transition: border-color .12s ease;
+}
+
+.rate-card:hover,
+.rate-card:focus-within {
+  border-color: var(--brand-maroon);
+}
+
+.rate-card-category {
+  font-size: .875rem;
+  color: #50565c;
+  margin-bottom: .25rem;
+}
+
+.rate-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: .75rem;
+}
+
+.rate-card-title a {
+  color: #212529;
+  text-decoration: none;
+}
+
+.rate-card-title a:hover {
+  color: var(--brand-maroon);
+  text-decoration: underline;
+}
+
+.rate-card-by {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9375rem;
+  margin-bottom: 1rem;
+}
+
+/* Lets the freelancer's name stay clickable above the card-wide link. */
+.rate-card-by a {
+  position: relative;
+  z-index: 2;
+}
+
+.rate-card-terms {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: .75rem;
+  border-top: 1px dashed var(--brand-line);
+}
+
+.price {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 108%;
+  font-size: 1.5625rem;
+  line-height: 1;
+  color: #212529;
+}
+
+.term-label {
+  display: block;
+  font-size: .8125rem;
+  color: #50565c;
+  margin-top: .2rem;
+}
+
+.term-value {
+  font-weight: 700;
+}
+
+/* ---------- Listing details ---------- */
+
+.order-box {
+  padding: 1.5rem;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--bs-border-radius-lg);
+  background-color: #fff;
+}
+
+.order-box .price {
+  font-size: 2.4375rem;
+}
+
+.order-terms {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .4rem 1rem;
+  margin: 1.25rem 0;
+  padding-block: 1rem;
+  border-block: 1px solid var(--brand-line);
+}
+
+.order-terms dt {
+  font-weight: 400;
+  color: #50565c;
+}
+
+.order-terms dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.stars {
+  color: var(--brand-gold-dark);
+  letter-spacing: .05em;
+}
+
+/* ---------- Profiles ---------- */
+
+.profile-panel {
+  padding: 1.5rem;
+  background-color: var(--brand-surface);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .35rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.profile-facts dt {
+  font-weight: 400;
+  color: #50565c;
+}
+
+.profile-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.skill-tag {
+  display: inline-block;
+  padding: .25rem .75rem;
+  margin: 0 .35rem .4rem 0;
+  border: 1px solid var(--brand-line);
+  border-radius: 50rem;
+  background-color: #fff;
+  font-size: .9375rem;
+}
+
+.activity-list .list-group-item {
+  padding-block: .9rem;
+}
+
+.activity-count {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+/* ---------- Browse filters ---------- */
+
+.filter-panel {
+  padding: 1.25rem;
+  background-color: var(--brand-surface);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+/* ---------- Commission status history ---------- */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 2px solid var(--brand-line);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 1.25rem;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.5rem - 6px);
+  top: .4rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #fff;
+  border: 2px solid #8a9096;
+}
+
+/* The newest change is the current status. */
+.timeline-item:last-child::before {
+  background-color: var(--brand-maroon);
+  border-color: var(--brand-maroon);
+}
+
+/* ---------- Messages ---------- */
+
+.message-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  background-color: var(--brand-surface);
+}
+
+.bubble {
+  max-width: 75%;
+  padding: .55rem .8rem;
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.bubble-mine {
+  background-color: var(--brand-maroon);
+  color: #fff;
+  border-bottom-right-radius: 3px;
+}
+
+.bubble-theirs {
+  background-color: #fff;
+  border: 1px solid var(--brand-line);
+  border-bottom-left-radius: 3px;
+}
+
+.bubble-time {
+  font-size: .8125rem;
+  text-align: right;
+  color: #50565c;
+}
+
+.bubble-mine .bubble-time {
+  color: rgba(255, 255, 255, .85);
+}
+
+/* ---------- Profile pictures (Views/Shared/_Avatar.cshtml) ---------- */
+
 .avatar {
   object-fit: cover;
   flex-shrink: 0;
@@ -84,7 +643,27 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary-text-emphasis);
-  font-weight: 600;
+  background-color: var(--brand-maroon-tint);
+  color: var(--brand-maroon-darker);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ---------- Error pages ---------- */
+
+.status-code {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 120%;
+  font-size: clamp(4rem, 3rem + 5vw, 6rem);
+  line-height: 1;
+  color: var(--brand-maroon);
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .rate-card {
+    transition: none;
+  }
 }
