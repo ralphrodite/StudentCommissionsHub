@@ -81,12 +81,19 @@ namespace StudentCommissionsHub.Controllers
             {
                 return Challenge();
             }
+
+            // Two students can't have the same name (see Models/AccountRules.cs).
+            model.FullName = AccountRules.CleanName(model.FullName);
+            if (model.FullName.Length > 0 && await AccountRules.IsNameTakenAsync(_userManager.Users, model.FullName, user.Id))
+            {
+                ModelState.AddModelError(nameof(model.FullName), AccountRules.NameTakenError);
+            }
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            user.FullName = model.FullName.Trim();
+            user.FullName = model.FullName;
             user.Program = Clean(model.Program);
             user.YearLevel = model.YearLevel;
             user.Bio = Clean(model.Bio);

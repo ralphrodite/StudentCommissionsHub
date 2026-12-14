@@ -16,12 +16,12 @@
                 <span asp-validation-for="Input.FullName" class="text-danger"></span>
             </div>
             <div class="form-floating mb-3">
-                <input asp-for="Input.Program" class="form-control" placeholder="Program" />
+                <input asp-for="Input.Program" class="form-control" aria-required="true" placeholder="Program" />
                 <label asp-for="Input.Program">Program</label>
                 <span asp-validation-for="Input.Program" class="text-danger"></span>
             </div>
             <div class="form-floating mb-3">
-                <select asp-for="Input.YearLevel" class="form-select">
+                <select asp-for="Input.YearLevel" class="form-select" aria-required="true">
                     <option value="">Select year level</option>
                     <option value="1">1st Year</option>
                     <option value="2">2nd Year</option>
@@ -33,8 +33,9 @@
                 <span asp-validation-for="Input.YearLevel" class="text-danger"></span>
             </div>
             <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" aria-describedby="email-hint" placeholder="@("name@" + AccountRules.PupEmailDomain)" />
+                <label asp-for="Input.Email">PUP email</label>
+                <div id="email-hint" class="form-text">Your PUP student email, ending in @@@AccountRules.PupEmailDomain</div>
                 <span asp-validation-for="Input.Email" class="text-danger"></span>
             </div>
             <div class="form-floating mb-3">

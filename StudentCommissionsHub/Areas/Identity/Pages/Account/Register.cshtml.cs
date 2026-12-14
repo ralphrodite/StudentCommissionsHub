@@ -75,10 +75,12 @@ public class RegisterModel : PageModel
         [Display(Name = "Full Name")]
         public string FullName { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Enter your program.")]
         [StringLength(100)]
         [Display(Name = "Program")]
         public string? Program { get; set; }
 
+        [Required(ErrorMessage = "Choose your year level.")]
         [Range(1, 5)]
         [Display(Name = "Year Level")]
         public int? YearLevel { get; set; }
@@ -122,11 +124,23 @@ public class RegisterModel : PageModel
     {
         returnUrl ??= Url.Content("~/");
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+        // Only PUP student emails, and no two accounts with the same name (see Models/AccountRules.cs).
+        Input.FullName = AccountRules.CleanName(Input.FullName);
+        if (!string.IsNullOrEmpty(Input.Email) && !AccountRules.IsPupEmail(Input.Email))
+        {
+            ModelState.AddModelError("Input.Email", AccountRules.PupEmailError);
+        }
+        if (Input.FullName.Length > 0 && await AccountRules.IsNameTakenAsync(_userManager.Users, Input.FullName, null))
+        {
+            ModelState.AddModelError("Input.FullName", AccountRules.NameTakenError);
+        }
+
         if (ModelState.IsValid)
         {
             var user = CreateUser();
             user.FullName = Input.FullName;
-            user.Program = Input.Program;
+            user.Program = Input.Program?.Trim();
             user.YearLevel = Input.YearLevel;
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);

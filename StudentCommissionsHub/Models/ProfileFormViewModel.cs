@@ -10,9 +10,11 @@ public class ProfileFormViewModel
     [Display(Name = "Full name")]
     public string FullName { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Enter your program.")]
     [StringLength(100)]
     public string? Program { get; set; }
 
+    [Required(ErrorMessage = "Choose your year level.")]
     [Range(1, 5)]
     [Display(Name = "Year level")]
     public int? YearLevel { get; set; }
