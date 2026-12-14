@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -26,25 +26,8 @@ namespace StudentCommissionsHub.Controllers
         // GET: /Message/Inbox
         public async Task<IActionResult> Inbox()
         {
-            var userId = _userManager.GetUserId(User);
-            var messages = await _context.Messages
-                .Include(m => m.Sender)
-                .Include(m => m.Receiver)
-                .Where(m => m.SenderId == userId || m.ReceiverId == userId)
-                .OrderByDescending(m => m.SentAt)
-                .ToListAsync();
-
-            // One row per person. The messages are newest first, so the first one in each group is the latest.
-            var conversations = messages
-                .GroupBy(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
-                .Select(g => new InboxItemViewModel
-                {
-                    LastMessage = g.First(),
-                    OtherUser = g.First().SenderId == userId ? g.First().Receiver! : g.First().Sender!,
-                    UnreadCount = g.Count(m => m.ReceiverId == userId && !m.IsRead)
-                })
-                .ToList();
-            return View(conversations);
+            var userId = _userManager.GetUserId(User)!;
+            return View(await LoadConversationListAsync(userId));
         }
 
         // GET: /Message/Conversation/{userId}
@@ -80,16 +63,21 @@ namespace StudentCommissionsHub.Controllers
                 OtherUser = other,
                 Messages = messages,
                 CurrentUserId = me.Id,
-                CannotSendReason = CheckCanSend(me, other)
+                CannotSendReason = CheckCanSend(me, other),
+                Conversations = await LoadConversationListAsync(me.Id) // the list on the left
             };
             return View(model);
         }
 
         // POST: /Message/SendMessage/{userId}
+        // returnUrl is set when the message is sent from another page, such as Commission Details,
+        // so the student goes back to that page instead of the conversation.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SendMessage(string id, string? content)
+        public async Task<IActionResult> SendMessage(string id, string? content, string? returnUrl)
         {
+            bool goBack = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl);
+
             var me = await _userManager.GetUserAsync(User);
             if (me == null)
             {
@@ -114,7 +102,7 @@ namespace StudentCommissionsHub.Controllers
             if (problem != null)
             {
                 TempData["Error"] = problem;
-                return RedirectToAction(nameof(Conversation), new { id });
+                return goBack ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Conversation), new { id });
             }
 
             _context.Messages.Add(new Message
@@ -125,7 +113,35 @@ namespace StudentCommissionsHub.Controllers
             });
             await _context.SaveChangesAsync();
 
+            if (goBack)
+            {
+                TempData["Message"] = "Message sent.";
+                return LocalRedirect(returnUrl!);
+            }
             return RedirectToAction(nameof(Conversation), null, new { id }, "latest");
+        }
+
+        // Everyone the student has messaged with, newest conversation first:
+        // the other student, the latest message and how many are unread.
+        private async Task<List<InboxItemViewModel>> LoadConversationListAsync(string userId)
+        {
+            var messages = await _context.Messages
+                .Include(m => m.Sender)
+                .Include(m => m.Receiver)
+                .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                .OrderByDescending(m => m.SentAt)
+                .ToListAsync();
+
+            // One row per person. The messages are newest first, so the first one in each group is the latest.
+            return messages
+                .GroupBy(m => m.SenderId == userId ? m.ReceiverId : m.SenderId)
+                .Select(g => new InboxItemViewModel
+                {
+                    LastMessage = g.First(),
+                    OtherUser = g.First().SenderId == userId ? g.First().Receiver! : g.First().Sender!,
+                    UnreadCount = g.Count(m => m.ReceiverId == userId && !m.IsRead)
+                })
+                .ToList();
         }
 
         // The other student in a conversation. Students can't message themselves or administrators.

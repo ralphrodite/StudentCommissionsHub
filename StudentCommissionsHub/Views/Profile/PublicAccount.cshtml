@@ -1,64 +1,90 @@
-﻿@model PublicProfileViewModel
+@model PublicProfileViewModel
 @{
     var p = Model.Profile;
     ViewData["Title"] = p.FullName;
     var cardViewData = new ViewDataDictionary(ViewData) { { "HideFreelancer", true } };
+    var latest = Model.Reviews.FirstOrDefault(); // reviews are newest first
+    var studies = string.Join(", ", new[] { p.Program, p.YearLevel.HasValue ? $"Year {p.YearLevel}" : null }.Where(s => !string.IsNullOrEmpty(s)));
 }
 
-<div class="row g-4 g-lg-5">
-    <aside class="col-lg-4">
-        <div class="profile-panel">
-            <partial name="_Avatar" model="new AvatarViewModel(p.Id, p.FullName, 96)" />
-            <h1 class="h2 mt-3 mb-1">@p.FullName</h1>
-            <p class="mb-0">
-                @if (Model.AverageRating.HasValue)
-                {
-                    <span class="stars" aria-hidden="true">★</span>
-                    <strong>@Model.AverageRating.Value.ToString("0.0")</strong>
-                    <span class="text-muted">from @(Model.Reviews.Count == 1 ? "1 review" : $"{Model.Reviews.Count} reviews")</span>
-                }
-                else
-                {
-                    <span class="text-muted">No reviews yet</span>
-                }
-            </p>
-
-            <dl class="profile-facts">
-                <dt>Program</dt>
-                <dd>@(p.Program ?? "Not set")</dd>
-                @if (p.YearLevel.HasValue)
-                {
-                    <dt>Year level</dt>
-                    <dd>Year @p.YearLevel</dd>
-                }
-                <dt>Member since</dt>
-                <dd>@p.CreatedAt.ToString("MMM yyyy")</dd>
-            </dl>
-
-            @if (p.IsSuspended)
-            {
-                <div class="alert alert-warning mt-3 mb-0">This account is suspended.</div>
-            }
-
+<section class="profile-card" aria-labelledby="profile-name">
+    <div class="profile-banner"></div>
+    <div class="profile-main">
+        <div class="profile-photo">
+            <partial name="_Avatar" model="new AvatarViewModel(p.Id, p.FullName, 112)" />
+        </div>
+        <div class="me-auto">
+            <h1 id="profile-name" class="profile-name">@p.FullName</h1>
+            <p class="profile-sub">@(string.IsNullOrEmpty(studies) ? "PUP student" : studies)</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
             @if (Model.IsOwnProfile)
             {
-                <div class="d-grid mt-4">
-                    <a asp-action="EditProfile" class="btn btn-outline-primary">Edit profile</a>
-                </div>
+                <a asp-action="EditProfile" class="btn btn-primary">Edit profile</a>
             }
             else if (User.IsInRole("Student") && !p.IsSuspended)
             {
-                <div class="d-grid mt-4">
-                    <a asp-controller="Message" asp-action="Conversation" asp-route-id="@p.Id" class="btn btn-primary">Send message</a>
-                </div>
-                <p class="small mt-3 mb-0"><a asp-controller="Report" asp-action="CreateReport" asp-route-userId="@p.Id" class="link-danger">Report this user</a></p>
+                <a asp-controller="Message" asp-action="Conversation" asp-route-id="@p.Id" class="btn btn-primary">Send message</a>
             }
         </div>
-    </aside>
+    </div>
+</section>
 
+@if (p.IsSuspended)
+{
+    <div class="alert alert-warning">This account is suspended.</div>
+}
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value">@Model.CompletedCount</span>
+            <span class="small text-muted">@(Model.CompletedCount == 1 ? "commission" : "commissions")</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">Rating</span>
+            @if (Model.AverageRating.HasValue)
+            {
+                <span class="stat-value"><span aria-hidden="true">★</span> @Model.AverageRating.Value.ToString("0.0")</span>
+                <span class="small text-muted">from @(Model.Reviews.Count == 1 ? "1 review" : $"{Model.Reviews.Count} reviews")</span>
+            }
+            else
+            {
+                <span class="stat-value">New</span>
+                <span class="small text-muted">no reviews yet</span>
+            }
+        </div>
+    </div>
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">On-time delivery</span>
+            @if (Model.OnTimeRate.HasValue)
+            {
+                <span class="stat-value">@Model.OnTimeRate.Value.ToString("0%")</span>
+                <span class="small text-muted">finished by the deadline</span>
+            }
+            else
+            {
+                <span class="stat-value">None yet</span>
+                <span class="small text-muted">no finished work yet</span>
+            }
+        </div>
+    </div>
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">Member since</span>
+            <span class="stat-value">@p.CreatedAt.ToString("MMM yyyy")</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 g-lg-5">
     <div class="col-lg-8">
-        <section class="mb-5" aria-labelledby="about-heading">
-            <h2 id="about-heading" class="h4">About</h2>
+        <section class="panel mb-4" aria-labelledby="about-heading">
+            <h2 id="about-heading" class="panel-title">About me</h2>
             @if (!string.IsNullOrEmpty(p.Bio))
             {
                 <p class="pre-line measure">@p.Bio</p>
@@ -67,10 +93,9 @@
             {
                 <p class="text-muted">@(Model.IsOwnProfile ? "Add a short bio in Edit profile so clients know who you are." : "No bio yet.")</p>
             }
-
             @if (Model.SkillList.Any())
             {
-                <h3 class="h6 mt-4">Skills</h3>
+                <h3 class="h6 mt-3">Skills</h3>
                 <div>
                     @foreach (var skill in Model.SkillList)
                     {
@@ -78,22 +103,17 @@
                     }
                 </div>
             }
-
-            @if (!string.IsNullOrEmpty(p.PortfolioUrl))
-            {
-                <p class="mt-3 mb-0"><a href="@p.PortfolioUrl" target="_blank" rel="noopener noreferrer">View portfolio</a> <span class="small text-muted">(opens in a new tab)</span></p>
-            }
         </section>
 
-        <section class="mb-5" aria-labelledby="services-heading">
-            <h2 id="services-heading" class="h4 mb-3">Services</h2>
+        <section class="mb-4" aria-labelledby="services-heading">
+            <h2 id="services-heading" class="mb-3">Services</h2>
             @if (!Model.Listings.Any())
             {
-                <p class="text-muted">No services listed.</p>
+                <div class="panel"><p class="text-muted mb-0">No services listed.</p></div>
             }
             else
             {
-                <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="vstack gap-3">
                     @foreach (var service in Model.Listings)
                     {
                         <partial name="_ServiceCard" model="service" view-data="cardViewData" />
@@ -102,31 +122,63 @@
             }
         </section>
 
-        <section aria-labelledby="reviews-heading">
-            <h2 id="reviews-heading" class="h4 mb-3">Reviews</h2>
+        <section class="panel" aria-labelledby="reviews-heading">
+            <h2 id="reviews-heading" class="panel-title">All reviews</h2>
             @if (!Model.Reviews.Any())
             {
-                <p class="text-muted">No reviews yet.</p>
+                <p class="text-muted mb-0">No reviews yet.</p>
             }
             else
             {
-                <ul class="list-group">
-                    @foreach (var review in Model.Reviews)
-                    {
-                        <li class="list-group-item py-3">
-                            <div class="d-flex justify-content-between gap-2">
-                                <span class="stars" aria-label="@review.Rating out of 5 stars">@ReviewDisplay.Stars(review.Rating)</span>
-                                <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
-                            </div>
-                            @if (!string.IsNullOrEmpty(review.Comment))
-                            {
-                                <p class="mb-1 pre-line">@review.Comment</p>
-                            }
-                            <small class="text-muted">@review.Reviewer?.FullName, for @review.CommissionRequest?.Service?.Title</small>
-                        </li>
-                    }
-                </ul>
+                @foreach (var review in Model.Reviews)
+                {
+                    <div class="review-item">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="stars" aria-label="@review.Rating out of 5 stars">@ReviewDisplay.Stars(review.Rating)</span>
+                            <small class="text-muted">@review.CreatedAt.ToString("MMM d, yyyy")</small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(review.Comment))
+                        {
+                            <p class="mb-1 pre-line">@review.Comment</p>
+                        }
+                        <small class="text-muted">@review.Reviewer?.FullName, for @review.CommissionRequest?.Service?.Title</small>
+                    </div>
+                }
             }
         </section>
     </div>
+
+    <aside class="col-lg-4">
+        <div class="vstack gap-3">
+            @if (latest != null)
+            {
+                <section class="panel panel-pink" aria-labelledby="latest-heading">
+                    <h2 id="latest-heading" class="panel-title">Latest review</h2>
+                    <span class="stars fs-5" aria-label="@latest.Rating out of 5 stars">@ReviewDisplay.Stars(latest.Rating)</span>
+                    @if (!string.IsNullOrEmpty(latest.Comment))
+                    {
+                        <p class="pre-line my-2">@latest.Comment</p>
+                    }
+                    <small>@latest.Reviewer?.FullName, @latest.CreatedAt.ToString("MMM d, yyyy")</small>
+                </section>
+            }
+
+            <section class="panel" aria-labelledby="portfolio-heading">
+                <h2 id="portfolio-heading" class="panel-title">Portfolio</h2>
+                @if (!string.IsNullOrEmpty(p.PortfolioUrl))
+                {
+                    <p class="mb-0"><a href="@p.PortfolioUrl" target="_blank" rel="noopener noreferrer">View portfolio</a> <span class="small text-muted">(opens in a new tab)</span></p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">@(Model.IsOwnProfile ? "Add a link to your work in Edit profile." : "No portfolio link yet.")</p>
+                }
+            </section>
+
+            @if (!Model.IsOwnProfile && User.IsInRole("Student") && !p.IsSuspended)
+            {
+                <p class="small mb-0"><a asp-controller="Report" asp-action="CreateReport" asp-route-userId="@p.Id" class="link-danger">Report this user</a></p>
+            }
+        </div>
+    </aside>
 </div>

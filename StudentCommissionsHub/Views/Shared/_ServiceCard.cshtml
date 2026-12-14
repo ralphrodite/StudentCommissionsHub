@@ -1,32 +1,53 @@
 @model Service
+@using System.Security.Claims
 @{
-    // One listing card, laid out like a commission rate card: what, who, how much, how long.
-    // Used by the home page, Browse Services and the public profile.
+    // One listing card: a tinted category tile, then what, who, how much and how long.
+    // Used by Home, Browse Services and the public profile.
+    // The page puts the freelancers' star ratings in ViewData["Ratings"].
     // The profile passes HideFreelancer = true, because every card there is by the same person.
     var hideFreelancer = ViewData["HideFreelancer"] as bool? == true;
+    var ratings = ViewData["Ratings"] as Dictionary<string, RatingSummary>;
+    var rating = ratings?.GetValueOrDefault(Model.FreelancerId);
+    var isOwn = Model.FreelancerId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var titleId = $"service-{Model.ServiceId}-title";
 }
-<div class="col">
-    <article class="rate-card">
-        <p class="rate-card-category">@Model.Category?.Name</p>
-        <h3 class="rate-card-title">
-            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="stretched-link">@Model.Title</a>
+<article class="svc-card" aria-labelledby="@titleId">
+    <div class="svc-tile @CategoryLook.TileClass(Model.CategoryId)">
+        <partial name="_CategoryIcon" model="CategoryLook.Icon(Model.Category?.Name)" />
+    </div>
+    <div class="svc-body">
+        <div class="svc-tags">
+            <span class="tag tag-maroon">@Model.Category?.Name</span>
+        </div>
+        <h3 class="svc-title" id="@titleId">
+            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId">@Model.Title</a>
         </h3>
         @if (!hideFreelancer)
         {
-            <p class="rate-card-by">
-                <partial name="_Avatar" model="new AvatarViewModel(Model.FreelancerId, Model.Freelancer?.FullName, 24)" />
-                <a asp-area="" asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a>
+            <p class="svc-meta">
+                by <a asp-area="" asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.FreelancerId">@Model.Freelancer?.FullName</a>
+                @if (rating != null)
+                {
+                    <span class="ms-2"><span class="stars" aria-hidden="true">★</span> @rating.Average.ToString("0.0")<span class="visually-hidden"> out of 5 stars</span></span>
+                }
+                else
+                {
+                    <span class="ms-2">New on IskoNect</span>
+                }
             </p>
         }
-        <div class="rate-card-terms">
-            <div>
-                <span class="price">@DisplayFormat.Peso(Model.StartingPrice)</span>
-                <span class="term-label">starting price</span>
-            </div>
-            <div class="text-end">
-                <span class="term-value">@DisplayFormat.Days(Model.TurnaroundDays)</span>
-                <span class="term-label">to deliver</span>
-            </div>
+        <div class="svc-terms">
+            <span>From <span class="price">@DisplayFormat.Peso(Model.StartingPrice)</span></span>
+            <span>@DisplayFormat.Days(Model.TurnaroundDays) to deliver</span>
         </div>
-    </article>
-</div>
+        <div class="svc-actions">
+            <a asp-area="" asp-controller="Service" asp-action="ListingDetails" asp-route-id="@Model.ServiceId" class="btn btn-primary"
+               aria-describedby="@titleId">View details</a>
+            @if (User.IsInRole("Student") && !isOwn)
+            {
+                <a asp-area="" asp-controller="Commission" asp-action="CreateCommission" asp-route-serviceId="@Model.ServiceId" class="btn btn-outline-primary"
+                   aria-describedby="@titleId">Request</a>
+            }
+        </div>
+    </div>
+</article>

@@ -22,25 +22,24 @@ namespace StudentCommissionsHub.Controllers
         public async Task<IActionResult> Index()
         {
             // Same rule as Browse Services: only shown listings, and none from suspended accounts (FR-11).
+            var visible = _context.Services.Where(s => s.IsActive && !s.Freelancer!.IsSuspended);
+            var newest = await visible
+                .Include(s => s.Category)
+                .Include(s => s.Freelancer)
+                .OrderByDescending(s => s.CreatedAt)
+                .Take(6)
+                .ToListAsync();
+
             var model = new HomeViewModel
             {
-                Categories = await _context.Categories
-                    .OrderBy(c => c.Name)
-                    .Select(c => new HomeCategoryItem
-                    {
-                        CategoryId = c.CategoryId,
-                        Name = c.Name,
-                        Description = c.Description,
-                        ListingCount = c.Services.Count(s => s.IsActive && !s.Freelancer!.IsSuspended)
-                    })
-                    .ToListAsync(),
-                NewestListings = await _context.Services
-                    .Include(s => s.Category)
-                    .Include(s => s.Freelancer)
-                    .Where(s => s.IsActive && !s.Freelancer!.IsSuspended)
-                    .OrderByDescending(s => s.CreatedAt)
-                    .Take(6)
-                    .ToListAsync()
+                // The search box at the top works like the one on Browse Services.
+                Search = new ServiceSearchViewModel
+                {
+                    Categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync(),
+                    BudgetCap = ServiceSearchViewModel.BudgetCapFor(await visible.MaxAsync(s => (decimal?)s.StartingPrice)),
+                    Ratings = await RatingLookup.ForFreelancersAsync(_context, newest.Select(s => s.FreelancerId))
+                },
+                NewestListings = newest
             };
             return View(model);
         }

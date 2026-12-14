@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Student Commissions Hub</title>
+    <title>@ViewData["Title"] - IskoNect</title>
     <script type="importmap"></script>
     <link rel="preload" href="~/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="~/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 @{
-    // Marks the menu item of the page you're on (gold bar, and aria-current for screen readers).
+    // Marks the menu item of the page you're on (a bar under it, and aria-current for screen readers).
     var currentController = ViewContext.RouteData.Values["controller"] as string;
     var currentAction = ViewContext.RouteData.Values["action"] as string;
     bool IsCurrent(string controller, params string[] actions) =>
@@ -19,25 +19,34 @@
     string? ActiveClass(bool current) => current ? "active" : null;
     string? AriaCurrent(bool current) => current ? "page" : null;
 
-    var onBrowse = IsCurrent("Service", "SearchServices", "ListingDetails");
+    var onBrowse = IsCurrent("Home", "Index") || IsCurrent("Service", "SearchServices", "ListingDetails");
     var onListings = IsCurrent("Service", "MyListings", "CreateListing", "EditListing", "DeleteListing");
     var onCommissions = IsCurrent("Commission");
     var onAdmin = IsCurrent("Admin");
     var onHelp = IsCurrent("Home", "Help");
 }
 <body class="d-flex flex-column min-vh-100">
-    <header class="site-header mb-4">
-        <nav class="navbar navbar-expand-lg">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Main">
             <div class="container">
-                <a class="navbar-brand wordmark" asp-area="" asp-controller="Home" asp-action="Index">Student Commissions Hub</a>
+                <a class="navbar-brand wordmark" asp-area="" asp-controller="Home" asp-action="Index">
+                    @* A graduation cap: the site is for PUP students. *@
+                    <svg class="wordmark-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                        <path d="M16 6 2 12.5 16 19l14-6.5L16 6Z" fill="#fff" />
+                        <path d="M8 15.5v5.2c0 1.9 3.6 3.8 8 3.8s8-1.9 8-3.8v-5.2L16 19.2 8 15.5Z" fill="#f8dde2" />
+                        <path d="M27 13.4v6.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+                        <circle cx="27" cy="21.4" r="1.6" fill="#fff" />
+                    </svg>
+                    IskoNect
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Show menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav ms-lg-4 me-auto">
                         <li class="nav-item">
-                            <a class="nav-link @ActiveClass(onBrowse)" aria-current="@AriaCurrent(onBrowse)" asp-area="" asp-controller="Service" asp-action="SearchServices">Browse Services</a>
+                            <a class="nav-link @ActiveClass(onBrowse)" aria-current="@AriaCurrent(onBrowse)" asp-area="" asp-controller="Service" asp-action="SearchServices">Browse</a>
                         </li>
                         @if (User.IsInRole("Student"))
                         {
@@ -70,8 +79,12 @@
             </div>
         </nav>
     </header>
+
+    @* Home and Browse put a full-width pink search band here, under the header. *@
+    @await RenderSectionAsync("Hero", required: false)
+
     <div class="container flex-grow-1">
-        <main role="main" class="pb-5">
+        <main role="main" class="pt-4 pb-5">
             @if (TempData["Message"] != null)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -91,16 +104,13 @@
     </div>
 
     <footer class="site-footer py-4 mt-4">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-3 small">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
             <div>
-                <div class="fw-semibold">Student Commissions Hub</div>
-                <div>A COMP 019 class project for PUP students. Not an official PUP website.</div>
+                <div><strong>IskoNect</strong> <span class="ms-1">Turn your ideas into reality.</span></div>
+                <div class="small">A COMP 019 class project for PUP students. Not an official PUP website.</div>
             </div>
-            <nav aria-label="Footer" class="d-flex flex-wrap gap-3 align-items-start">
-                <a asp-area="" asp-controller="Home" asp-action="About">About</a>
-                <a asp-area="" asp-controller="Home" asp-action="Help">Help</a>
-                <a asp-area="" asp-controller="Home" asp-action="Terms">Terms of Use</a>
-                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <nav aria-label="Footer" class="footer-links">
+                <a asp-area="" asp-controller="Home" asp-action="About">About</a><a asp-area="" asp-controller="Home" asp-action="Help">Help</a><a asp-area="" asp-controller="Home" asp-action="Terms">Terms of Use</a><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
             </nav>
         </div>
     </footer>

@@ -1,64 +1,97 @@
-﻿@model ConversationViewModel
+@model ConversationViewModel
 @{
     ViewData["Title"] = "Messages with " + Model.OtherUser.FullName;
+    ViewData["ActiveUserId"] = Model.OtherUser.Id;
+    var other = Model.OtherUser;
+    var firstName = other.FullName?.Split(' ')[0] ?? "them";
+    var studies = string.Join(", ", new[] { other.Program, other.YearLevel.HasValue ? $"Year {other.YearLevel}" : null }.Where(s => !string.IsNullOrEmpty(s)));
+
+    // Ready-made messages. Clicking one puts it in the message box, where it can still be changed.
+    var quickReplies = new[]
+    {
+        "Hi! Is this service still available?",
+        "Can you show me a sample of your work?",
+        "What would the final price be?",
+        "Thanks! I'll get back to you soon."
+    };
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Inbox">Messages</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.OtherUser.FullName</li>
-    </ol>
-</nav>
+<a asp-action="Inbox" class="back-link d-lg-none"><span aria-hidden="true">←</span> All messages</a>
 
-<div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-    <div class="d-flex align-items-center gap-2">
-        <partial name="_Avatar" model="new AvatarViewModel(Model.OtherUser.Id, Model.OtherUser.FullName, 40)" />
-        <h1 class="h3 mb-0">
-            <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@Model.OtherUser.Id" class="text-reset text-decoration-none">@Model.OtherUser.FullName</a>
-        </h1>
+<div class="row g-3">
+    @* On phones only the conversation shows; the list is one tap away. *@
+    <div class="col-lg-4 d-none d-lg-block">
+        <partial name="_ConversationList" model="Model.Conversations" />
     </div>
-    <a asp-action="Conversation" asp-route-id="@Model.OtherUser.Id" class="btn btn-sm btn-outline-secondary">Refresh</a>
-</div>
 
-<div id="message-list" class="message-list border rounded-3 p-3 mb-3">
-    @if (!Model.Messages.Any())
-    {
-        <p class="text-muted text-center my-4">No messages yet. Write the first one below.</p>
-    }
-    @foreach (var message in Model.Messages)
-    {
-        bool mine = message.SenderId == Model.CurrentUserId;
-        <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start") mb-2">
-            <div class="bubble @(mine ? "bubble-mine" : "bubble-theirs")">
-                <div class="pre-line">@message.Content</div>
-                <div class="bubble-time">
-                    @message.SentAt.ToString("MMM d, h:mm tt")
-                    @if (mine && message.IsRead)
+    <div class="col-lg-8">
+        <section class="panel" aria-labelledby="chat-title">
+            <div class="chat-head">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <partial name="_Avatar" model="new AvatarViewModel(other.Id, other.FullName, 44)" />
+                    <div class="min-w-0">
+                        <h1 id="chat-title" class="h4 mb-0">
+                            <a asp-controller="Profile" asp-action="PublicAccount" asp-route-id="@other.Id" class="text-reset text-decoration-none">@other.FullName</a>
+                        </h1>
+                        @if (!string.IsNullOrEmpty(studies))
+                        {
+                            <div class="small text-muted">@studies</div>
+                        }
+                    </div>
+                </div>
+                <a asp-action="Conversation" asp-route-id="@other.Id" class="btn btn-sm btn-outline-primary">Refresh</a>
+            </div>
+
+            <div id="message-list" class="message-list" tabindex="0" aria-label="Messages with @other.FullName">
+                @if (!Model.Messages.Any())
+                {
+                    <p class="text-muted text-center my-4">No messages yet. Say hi to @firstName below.</p>
+                }
+                @foreach (var message in Model.Messages)
+                {
+                    bool mine = message.SenderId == Model.CurrentUserId;
+                    <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start") mb-2">
+                        <div class="bubble @(mine ? "bubble-mine" : "bubble-theirs")">
+                            <span class="visually-hidden">@(mine ? "You:" : firstName + ":")</span>
+                            <div class="pre-line">@message.Content</div>
+                            <div class="bubble-time">
+                                @message.SentAt.ToString("MMM d, h:mm tt")
+                                @if (mine && message.IsRead)
+                                {
+                                    <span class="ms-2">Seen</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div id="latest"></div>
+            </div>
+
+            @if (Model.CannotSendReason != null)
+            {
+                <div class="alert alert-warning mb-0">@Model.CannotSendReason</div>
+            }
+            else
+            {
+                <div class="quick-replies" aria-label="Quick replies" role="group">
+                    @foreach (var reply in quickReplies)
                     {
-                        <span class="ms-2">Seen</span>
+                        <button type="button" class="chip" data-quick-reply="@reply" data-target="message-box">@reply</button>
                     }
                 </div>
-            </div>
-        </div>
-    }
-    <div id="latest"></div>
+                <form asp-action="SendMessage" asp-route-id="@other.Id" method="post">
+                    <label for="message-box" class="visually-hidden">Message to @firstName</label>
+                    <div class="input-group">
+                        <textarea id="message-box" name="content" class="form-control" rows="2" maxlength="1000" required
+                                  placeholder="Write a message to @firstName"></textarea>
+                        <button type="submit" class="btn btn-primary px-4">Send</button>
+                    </div>
+                    <div class="form-text">New messages show up when you refresh. Payment happens outside IskoNect, so agree on it here first.</div>
+                </form>
+            }
+        </section>
+    </div>
 </div>
-
-@if (Model.CannotSendReason != null)
-{
-    <div class="alert alert-warning">@Model.CannotSendReason</div>
-}
-else
-{
-    <form asp-action="SendMessage" asp-route-id="@Model.OtherUser.Id" method="post">
-        <div class="input-group">
-            <textarea name="content" class="form-control" rows="2" maxlength="1000" required
-                      placeholder="Write a message" aria-label="Message"></textarea>
-            <button type="submit" class="btn btn-primary">Send</button>
-        </div>
-        <div class="form-text">New messages show up when you refresh the page.</div>
-    </form>
-}
 
 @section Scripts {
     <script>

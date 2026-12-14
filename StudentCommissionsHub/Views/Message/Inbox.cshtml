@@ -3,32 +3,14 @@
     ViewData["Title"] = "Messages";
 }
 
-<h1>Messages</h1>
-
-@if (!Model.Any())
-{
-    <p class="text-muted">No conversations yet. You can message a student from their profile, one of their listings, or a commission.</p>
-}
-else
-{
-    <div class="list-group">
-        @foreach (var item in Model)
-        {
-            bool fromMe = item.LastMessage.SenderId != item.OtherUser.Id;
-            <a asp-action="Conversation" asp-route-id="@item.OtherUser.Id"
-               class="list-group-item list-group-item-action @(item.UnreadCount > 0 ? "fw-semibold" : "")">
-                <div class="d-flex justify-content-between">
-                    <span>
-                        @item.OtherUser.FullName
-                        @if (item.UnreadCount > 0)
-                        {
-                            <span class="badge badge-count ms-1">@item.UnreadCount new</span>
-                        }
-                    </span>
-                    <small class="text-muted">@item.LastMessage.SentAt.ToString("MMM d, h:mm tt")</small>
-                </div>
-                <div class="text-muted text-truncate small">@(fromMe ? "You: " : "")@item.LastMessage.Content</div>
-            </a>
-        }
+<h1 class="visually-hidden">Messages</h1>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <partial name="_ConversationList" model="Model" />
     </div>
-}
+    <div class="col-lg-8 d-none d-lg-block">
+        <div class="panel h-100 d-flex align-items-center justify-content-center text-center">
+            <p class="text-muted mb-0">@(Model.Any() ? "Choose a conversation to read it." : "Your conversations will show up here.")</p>
+        </div>
+    </div>
+</div>
