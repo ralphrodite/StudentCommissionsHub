@@ -51,7 +51,7 @@
         <div class="col-md-4 mb-3">
             <label asp-for="YearLevel" class="form-label"></label>
             <select asp-for="YearLevel" class="form-select">
-                <option value="">Not set</option>
+                <option value="">Choose your year level</option>
                 @for (int year = 1; year <= 5; year++)
                 {
                     <option value="@year">@year</option>
