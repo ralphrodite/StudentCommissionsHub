@@ -1,0 +1,43 @@
+@model List<InboxItemViewModel>
+@{
+    // The list of conversations on the left of Messages. ViewData["ActiveUserId"] marks the open one.
+    var activeId = ViewData["ActiveUserId"] as string;
+}
+<section class="panel p-3 h-100" aria-labelledby="chats-heading">
+    <h2 id="chats-heading" class="panel-title px-2">Messages</h2>
+    @if (!Model.Any())
+    {
+        <p class="text-muted px-2 mb-0">No conversations yet. You can message a student from their profile, one of their listings or a commission.</p>
+    }
+    else
+    {
+        <label for="chat-filter" class="visually-hidden">Search conversations by name</label>
+        <input type="search" id="chat-filter" class="form-control mb-2" placeholder="Search by name" data-filter-list="chat-list" />
+        <ul id="chat-list" class="chat-list">
+            @foreach (var item in Model)
+            {
+                bool fromMe = item.LastMessage.SenderId != item.OtherUser.Id;
+                bool open = item.OtherUser.Id == activeId;
+                <li data-filter-text="@item.OtherUser.FullName">
+                    <a asp-action="Conversation" asp-route-id="@item.OtherUser.Id" class="chat-item @(open ? "active" : null)" aria-current="@(open ? "page" : null)">
+                        <span class="d-flex align-items-center gap-2">
+                            <partial name="_Avatar" model="new AvatarViewModel(item.OtherUser.Id, item.OtherUser.FullName, 40)" />
+                            <span class="flex-grow-1 min-w-0">
+                                <span class="d-flex justify-content-between gap-2">
+                                    <span class="chat-name">@item.OtherUser.FullName</span>
+                                    <small class="text-muted text-nowrap">@item.LastMessage.SentAt.ToString("MMM d")</small>
+                                </span>
+                                <span class="chat-preview @(item.UnreadCount > 0 ? "fw-bold" : null)">@(fromMe ? "You: " : "")@item.LastMessage.Content</span>
+                            </span>
+                            @if (item.UnreadCount > 0)
+                            {
+                                <span class="badge text-bg-primary">@item.UnreadCount<span class="visually-hidden"> unread</span></span>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <p id="chat-list-empty" class="text-muted px-2 mb-0" hidden>No conversation matches that name.</p>
+    }
+</section>

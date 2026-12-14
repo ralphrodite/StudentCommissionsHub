@@ -17,4 +17,7 @@ public class ConversationViewModel
 
     // Why the user can't send a message right now, or null if they can.
     public string? CannotSendReason { get; set; }
+
+    // All of the student's conversations, for the list beside this one.
+    public List<InboxItemViewModel> Conversations { get; set; } = new();
 }

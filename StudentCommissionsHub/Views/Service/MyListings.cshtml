@@ -1,43 +1,123 @@
-﻿@model List<Service>
+@model MyListingsViewModel
 @{
     ViewData["Title"] = "My Listings";
+    var hiddenCount = Model.TotalCount - Model.ShownCount;
+    var filters = new[]
+    {
+        (Value: "all", Label: $"All ({Model.TotalCount})"),
+        (Value: "shown", Label: $"Shown ({Model.ShownCount})"),
+        (Value: "hidden", Label: $"Hidden ({hiddenCount})")
+    };
+
+    // "2 waiting, 1 in progress" for one listing.
+    string RequestSummary(MyListingItem item)
+    {
+        var parts = new List<string>();
+        if (item.Waiting > 0) parts.Add($"{item.Waiting} waiting");
+        if (item.InProgress > 0) parts.Add($"{item.InProgress} in progress");
+        if (item.Completed > 0) parts.Add($"{item.Completed} completed");
+        return parts.Any() ? string.Join(", ", parts) : "No requests yet";
+    }
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>My Listings</h1>
-    <a asp-action="CreateListing" class="btn btn-primary">+ New listing</a>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">My Listings</h1>
+        <p class="text-muted mb-0">The services you offer to other students.</p>
+    </div>
+    <a asp-action="CreateListing" class="btn btn-primary btn-lg">+ New listing</a>
 </div>
 
-@if (!Model.Any())
+<h2 class="visually-hidden">Summary</h2>
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">Shown listings</span>
+            <span class="stat-value">@Model.ShownCount</span>
+            <span class="small text-muted">of @Model.TotalCount</span>
+        </div>
+    </div>
+    <div class="col">
+        <a asp-controller="Commission" asp-action="IncomingRequests" class="stat-card">
+            <span class="stat-label">Requests waiting</span>
+            <span class="stat-value">@Model.WaitingCount</span>
+            <span class="small text-muted">accept or decline</span>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Commission" asp-action="IncomingRequests" class="stat-card">
+            <span class="stat-label">In progress</span>
+            <span class="stat-value">@Model.InProgressCount</span>
+        </a>
+    </div>
+    <div class="col">
+        <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value">@Model.CompletedCount</span>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalCount == 0)
 {
-    <p class="text-muted">You have no listings yet.</p>
+    <div class="panel">
+        <p class="mb-3">You have no listings yet. Post one so other students can find you and send requests.</p>
+        <a asp-action="CreateListing" class="btn btn-primary">Post your first listing</a>
+    </div>
 }
 else
 {
-    <table class="table align-middle">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Category</th>
-                <th>Starting price</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var service in Model)
+    <nav class="chip-list mb-3" aria-label="Show listings">
+        @foreach (var filter in filters)
+        {
+            var selected = Model.Show == filter.Value;
+            <a asp-action="MyListings" asp-route-show="@(filter.Value == "all" ? null : filter.Value)"
+               class="chip @(selected ? "active" : null)" aria-current="@(selected ? "true" : null)">@filter.Label</a>
+        }
+    </nav>
+
+    @if (!Model.Listings.Any())
+    {
+        <div class="panel"><p class="text-muted mb-0">No @Model.Show listings.</p></div>
+    }
+    else
+    {
+        <ul class="list-unstyled vstack gap-3 mb-0">
+            @foreach (var item in Model.Listings)
             {
-                <tr>
-                    <td><a asp-action="ListingDetails" asp-route-id="@service.ServiceId">@service.Title</a></td>
-                    <td>@service.Category?.Name</td>
-                    <td>@DisplayFormat.Peso(service.StartingPrice)</td>
-                    <td>@(service.IsActive ? "Shown" : "Hidden")</td>
-                    <td class="text-end">
-                        <a asp-action="EditListing" asp-route-id="@service.ServiceId" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <a asp-action="DeleteListing" asp-route-id="@service.ServiceId" class="btn btn-sm btn-outline-danger">Delete</a>
-                    </td>
-                </tr>
+                var service = item.Service;
+                <li class="panel listing-row">
+                    <div class="row-tile @CategoryLook.TileClass(service.CategoryId)">
+                        <partial name="_CategoryIcon" model="CategoryLook.Icon(service.Category?.Name)" />
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="svc-tags">
+                            <span class="tag">@service.Category?.Name</span>
+                            @if (service.IsActive)
+                            {
+                                <span class="tag tag-green">Shown</span>
+                            }
+                            else
+                            {
+                                <span class="tag tag-grey">Hidden</span>
+                            }
+                        </div>
+                        <h3 class="h4 mb-1"><a asp-action="ListingDetails" asp-route-id="@service.ServiceId" class="text-decoration-none">@service.Title</a></h3>
+                        <p class="text-muted mb-0">
+                            From @DisplayFormat.Peso(service.StartingPrice), @DisplayFormat.Days(service.TurnaroundDays) to deliver.
+                            <span class="ms-1">@RequestSummary(item)</span>
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        <a asp-action="EditListing" asp-route-id="@service.ServiceId" class="btn btn-outline-primary">Edit<span class="visually-hidden"> @service.Title</span></a>
+                        <a asp-action="DeleteListing" asp-route-id="@service.ServiceId" class="btn btn-outline-danger">Delete<span class="visually-hidden"> @service.Title</span></a>
+                    </div>
+                </li>
             }
-        </tbody>
-    </table>
+        </ul>
+    }
 }
+
+<div class="panel panel-dashed mt-4">
+    <p class="mb-0"><strong>Too busy for new work?</strong> Edit a listing and untick "Show this listing to other users". It leaves Browse until you show it again, and the requests you already have stay open.</p>
+</div>

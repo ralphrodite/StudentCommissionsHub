@@ -1,0 +1,72 @@
+@model ServiceSearchViewModel
+@using System.Globalization
+@{
+    // The pink band at the top of Home and Browse Services: headline, search box and category chips.
+    // The search box sends a GET request to Browse Services, so a search can be bookmarked or shared.
+    var budget = Model.MaxPrice ?? Model.BudgetCap;
+    string BudgetText(decimal value) => value >= Model.BudgetCap ? "Any budget" : "Up to " + DisplayFormat.Peso(value);
+}
+<section class="page-hero" aria-labelledby="hero-title">
+    <div class="container">
+        <h1 id="hero-title" class="hero-title">Find a student who can get it done</h1>
+        <p class="lead-text mb-0">Design, video editing, programming and writing by PUP students. You agree on the price with the student and pay them directly.</p>
+
+        <form asp-area="" asp-controller="Service" asp-action="SearchServices" method="get" class="search-card" role="search">
+            <div class="search-part search-keyword">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <circle cx="10.5" cy="10.5" r="6.5" />
+                    <path d="m15.5 15.5 5 5" />
+                </svg>
+                <label for="search-keyword" class="visually-hidden">What do you need?</label>
+                <input id="search-keyword" name="keyword" value="@Model.Keyword" class="form-control" placeholder="What do you need? Try &quot;logo&quot; or &quot;video&quot;" />
+            </div>
+            <div class="search-part search-days">
+                <label for="search-days">Need it in</label>
+                <select id="search-days" name="maxDays" class="form-select">
+                    <option value="">Anytime</option>
+                    @foreach (var choice in ServiceSearchViewModel.DeliveryChoices)
+                    {
+                        if (Model.MaxDays == choice.Days)
+                        {
+                            <option value="@choice.Days" selected>@choice.Label</option>
+                        }
+                        else
+                        {
+                            <option value="@choice.Days">@choice.Label</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="search-part search-budget">
+                <label for="search-budget" class="search-label">Max budget: <output id="budget-text" for="search-budget">@BudgetText(budget)</output></label>
+                @* Sliding all the way right means any budget (see wwwroot/js/site.js). *@
+                <input type="range" id="search-budget" name="maxPrice" class="form-range"
+                       min="50" max="@Model.BudgetCap.ToString("0", CultureInfo.InvariantCulture)" step="50"
+                       value="@budget.ToString("0", CultureInfo.InvariantCulture)"
+                       data-budget-cap="@Model.BudgetCap.ToString("0", CultureInfo.InvariantCulture)"
+                       aria-valuetext="@BudgetText(budget)" />
+            </div>
+            <div class="search-part search-submit">
+                <button type="submit" class="btn btn-primary btn-lg">Search</button>
+            </div>
+            @if (Model.CategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+            }
+        </form>
+
+        @* Category chips keep the other filters, so you can switch category without searching again. *@
+        <nav class="chip-list" aria-label="Categories">
+            <a asp-area="" asp-controller="Service" asp-action="SearchServices"
+               asp-route-keyword="@Model.Keyword" asp-route-maxDays="@Model.MaxDays" asp-route-maxPrice="@Model.MaxPrice"
+               class="chip @(Model.CategoryId == null ? "active" : null)" aria-current="@(Model.CategoryId == null ? "true" : null)">All</a>
+            @foreach (var category in Model.Categories)
+            {
+                var selected = Model.CategoryId == category.CategoryId;
+                <a asp-area="" asp-controller="Service" asp-action="SearchServices" asp-route-categoryId="@category.CategoryId"
+                   asp-route-keyword="@Model.Keyword" asp-route-maxDays="@Model.MaxDays" asp-route-maxPrice="@Model.MaxPrice"
+                   class="chip @(selected ? "active" : null)" aria-current="@(selected ? "true" : null)">@category.Name</a>
+            }
+        </nav>
+    </div>
+</section>

@@ -1,0 +1,34 @@
+@* The side column of Home and Browse Services. *@
+<div class="vstack gap-3">
+    @if (User.IsInRole("Student"))
+    {
+        <section class="panel panel-maroon" aria-labelledby="offer-heading">
+            <h2 id="offer-heading" class="panel-title">Have a skill to share?</h2>
+            <p>Post a service with your price and delivery time, and other students can request it.</p>
+            <a asp-area="" asp-controller="Service" asp-action="CreateListing" class="btn btn-light-maroon">Offer a service</a>
+        </section>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <section class="panel panel-maroon" aria-labelledby="offer-heading">
+            <h2 id="offer-heading" class="panel-title">Have a skill to share?</h2>
+            <p>Register with your PUP email to request services and offer your own.</p>
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light-maroon">Register</a>
+        </section>
+    }
+
+    <section class="panel panel-pink" aria-labelledby="how-heading">
+        <h2 id="how-heading" class="panel-title">How it works</h2>
+        <ol class="ps-3 mb-3">
+            <li class="mb-2">Find a service and check the price and delivery time.</li>
+            <li class="mb-2">Send a request with what you need, your budget and your deadline.</li>
+            <li>Follow it until it's completed, then leave a review.</li>
+        </ol>
+        <p class="small mb-0">Payment happens outside IskoNect. Agree on it with the student before work starts.</p>
+    </section>
+
+    <section class="panel panel-dashed" aria-labelledby="fair-heading">
+        <h2 id="fair-heading" class="h5">Fair work only</h2>
+        <p class="small mb-0">Don't offer or request graded work that someone will submit as their own. It's against the <a asp-area="" asp-controller="Home" asp-action="Terms">Terms of Use</a>.</p>
+    </section>
+</div>

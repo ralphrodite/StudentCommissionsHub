@@ -1,53 +1,44 @@
-﻿@model ServiceSearchViewModel
+@model ServiceSearchViewModel
 @{
-    ViewData["Title"] = "Search Services";
-    var hasFilters = !string.IsNullOrWhiteSpace(Model.Keyword) || Model.CategoryId.HasValue || Model.MaxPrice.HasValue;
+    ViewData["Title"] = "Browse Services";
+    ViewData["Ratings"] = Model.Ratings; // star ratings for the listing cards
+    var count = Model.Results.Count;
+    var filtered = !string.IsNullOrWhiteSpace(Model.Keyword) || Model.CategoryId.HasValue || Model.MaxPrice.HasValue || Model.MaxDays.HasValue;
 }
 
-<h1 class="mb-4">Search services</h1>
+@section Hero {
+    <partial name="_SearchBand" model="Model" />
+}
 
-<div class="row g-4">
-    <aside class="col-lg-3">
-        <form asp-action="SearchServices" method="get" class="filter-panel" role="search">
-            <div class="mb-3">
-                <label asp-for="Keyword" class="form-label">Keyword</label>
-                <input asp-for="Keyword" class="form-control" placeholder="e.g. logo" />
-            </div>
-            <div class="mb-3">
-                <label asp-for="CategoryId" class="form-label">Category</label>
-                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
-                    <option value="">All categories</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label asp-for="MaxPrice" class="form-label">Max budget (₱)</label>
-                <input asp-for="MaxPrice" type="number" min="0" step="0.01" class="form-control" placeholder="Any" />
-            </div>
-            <div class="d-grid">
-                <button type="submit" class="btn btn-primary">Search</button>
-            </div>
-            @if (hasFilters)
+<div class="row g-4 g-lg-5">
+    <section class="col-lg-8" aria-labelledby="results-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+            <h2 id="results-heading" class="results-count mb-0">@(count == 1 ? "1 service found" : $"{count} services found")</h2>
+            @if (filtered)
             {
-                <p class="text-center mt-2 mb-0"><a asp-action="SearchServices">Clear filters</a></p>
+                <a asp-action="SearchServices">Clear search</a>
             }
-        </form>
-    </aside>
+        </div>
 
-    <div class="col-lg-9">
-        @if (!Model.Results.Any())
+        @if (count == 0)
         {
-            <p class="mb-1 fw-semibold">No services match these filters.</p>
-            <p class="text-muted">Try a different keyword or a higher budget, or <a asp-action="SearchServices">see all services</a>.</p>
+            <div class="panel">
+                <p class="mb-2">No services match your search.</p>
+                <p class="text-muted mb-0">Try another word, a higher budget or a longer delivery time, or <a asp-action="SearchServices">see all services</a>.</p>
+            </div>
         }
         else
         {
-            <p class="text-muted mb-3">@(Model.Results.Count == 1 ? "1 service" : $"{Model.Results.Count} services"), newest first</p>
-            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+            <div class="vstack gap-3">
                 @foreach (var service in Model.Results)
                 {
                     <partial name="_ServiceCard" model="service" />
                 }
             </div>
         }
-    </div>
+    </section>
+
+    <aside class="col-lg-4">
+        <partial name="_BrowseSidebar" />
+    </aside>
 </div>

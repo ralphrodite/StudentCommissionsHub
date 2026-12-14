@@ -1,0 +1,38 @@
+@model string
+@* A simple line icon for a category (see Models/CategoryLook.cs). Decorative, so screen readers skip it. *@
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @switch (Model)
+    {
+        case "video":
+            <rect x="5" y="12" width="28" height="24" rx="4" />
+            <path d="m33 21 10-6v18l-10-6" />
+            break;
+        case "code":
+            <path d="m17 15-9 9 9 9" />
+            <path d="m31 15 9 9-9 9" />
+            <path d="m27 10-6 28" />
+            break;
+        case "pen":
+            <path d="M30 8 40 18 18 40H8V30L30 8Z" />
+            <path d="m25 13 10 10" />
+            break;
+        case "slides":
+            <rect x="6" y="8" width="36" height="24" rx="3" />
+            <path d="M24 32v8M16 40h16" />
+            <path d="M14 25v-5M21 25v-9M28 25v-7M35 25v-11" />
+            break;
+        case "book":
+            <path d="M24 12c-4-3-10-4-17-3v28c7-1 13 0 17 3 4-3 10-4 17-3V9c-7-1-13 0-17 3Z" />
+            <path d="M24 12v28" />
+            break;
+        case "image":
+            <rect x="6" y="8" width="36" height="32" rx="4" />
+            <circle cx="17" cy="19" r="4" />
+            <path d="m42 32-10-10-20 18" />
+            break;
+        default:
+            <path d="M24 6v8M24 34v8M6 24h8M34 24h8" />
+            <path d="m24 17 2.2 4.8L31 24l-4.8 2.2L24 31l-2.2-4.8L17 24l4.8-2.2L24 17Z" />
+            break;
+    }
+</svg>

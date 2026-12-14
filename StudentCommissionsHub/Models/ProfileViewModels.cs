@@ -21,6 +21,12 @@ public class PublicProfileViewModel
     public List<Review> Reviews { get; set; } = new();
     public double? AverageRating { get; set; }
 
+    // Commissions this student finished as the freelancer.
+    public int CompletedCount { get; set; }
+
+    // Share of those finished on or before their deadline, from 0 to 1. Null when none are finished yet.
+    public double? OnTimeRate { get; set; }
+
     // "Logo design, Video editing" becomes ["Logo design", "Video editing"].
     public string[] SkillList =>
         (Profile.Skills ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

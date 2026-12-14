@@ -184,6 +184,26 @@ namespace StudentCommissionsHub.Controllers
                     .ToListAsync()
             };
             model.AverageRating = model.Reviews.Any() ? model.Reviews.Average(r => r.Rating) : null;
+
+            // On-time delivery: a commission counts as on time when it was marked Completed
+            // on or before its deadline. The date comes from the status log
+            // (a commission with no Completed log entry is counted as on time).
+            var completed = await _context.CommissionRequests
+                .Where(c => c.Service!.FreelancerId == user.Id && c.Status == CommissionStatus.Completed)
+                .Select(c => new
+                {
+                    c.Deadline,
+                    CompletedAt = c.StatusLogs
+                        .Where(l => l.NewStatus == CommissionStatus.Completed)
+                        .Max(l => (DateTime?)l.ChangedAt)
+                })
+                .ToListAsync();
+            model.CompletedCount = completed.Count;
+            if (completed.Any())
+            {
+                model.OnTimeRate = (double)completed.Count(c => c.CompletedAt == null || c.CompletedAt.Value.Date <= c.Deadline.Date)
+                    / completed.Count;
+            }
             return View(model);
         }
 

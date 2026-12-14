@@ -147,6 +147,17 @@ namespace StudentCommissionsHub.Controllers
 
             ViewBag.IsClient = isClient;
             ViewBag.IsFreelancer = isFreelancer;
+
+            // The latest messages between the client and the freelancer, shown beside the commission.
+            var otherId = isClient ? request.Service.FreelancerId : request.ClientId;
+            ViewBag.RecentMessages = (await _context.Messages
+                .Where(m => (m.SenderId == userId && m.ReceiverId == otherId)
+                         || (m.SenderId == otherId && m.ReceiverId == userId))
+                .OrderByDescending(m => m.SentAt)
+                .Take(3)
+                .ToListAsync())
+                .OrderBy(m => m.SentAt)
+                .ToList();
             return View(request);
         }
 

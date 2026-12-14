@@ -22,16 +22,21 @@ namespace StudentCommissionsHub.Controllers
             _userManager = userManager;
         }
 
-        // GET: /Service/SearchServices?keyword=logo&categoryId=1&maxPrice=500
+        // GET: /Service/SearchServices?keyword=logo&categoryId=1&maxPrice=500&maxDays=3
         [AllowAnonymous]
-        public async Task<IActionResult> SearchServices(string? keyword, int? categoryId, decimal? maxPrice)
+        public async Task<IActionResult> SearchServices(string? keyword, int? categoryId, decimal? maxPrice, int? maxDays)
         {
             // Only shown listings, and none from suspended accounts (FR-11).
-            var query = _context.Services
-                .Include(s => s.Category)
-                .Include(s => s.Freelancer)
-                .Where(s => s.IsActive && !s.Freelancer!.IsSuspended);
+            var visible = _context.Services.Where(s => s.IsActive && !s.Freelancer!.IsSuspended);
+            var budgetCap = ServiceSearchViewModel.BudgetCapFor(await visible.MaxAsync(s => (decimal?)s.StartingPrice));
 
+            // With the budget slider all the way to the right, any price is fine.
+            if (maxPrice >= budgetCap)
+            {
+                maxPrice = null;
+            }
+
+            IQueryable<Service> query = visible.Include(s => s.Category).Include(s => s.Freelancer);
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var term = keyword.Trim();
@@ -45,14 +50,22 @@ namespace StudentCommissionsHub.Controllers
             {
                 query = query.Where(s => s.StartingPrice <= maxPrice);
             }
+            if (maxDays.HasValue)
+            {
+                query = query.Where(s => s.TurnaroundDays <= maxDays);
+            }
 
+            var results = await query.OrderByDescending(s => s.CreatedAt).ToListAsync(); // newest first (FR-12)
             var model = new ServiceSearchViewModel
             {
                 Keyword = keyword,
                 CategoryId = categoryId,
                 MaxPrice = maxPrice,
-                Results = await query.OrderByDescending(s => s.CreatedAt).ToListAsync(), // newest first (FR-12)
-                Categories = await GetCategoryListAsync(categoryId)
+                MaxDays = maxDays,
+                BudgetCap = budgetCap,
+                Categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync(),
+                Results = results,
+                Ratings = await RatingLookup.ForFreelancersAsync(_context, results.Select(s => s.FreelancerId))
             };
             return View(model);
         }
@@ -84,11 +97,14 @@ namespace StudentCommissionsHub.Controllers
                 .Where(r => r.CommissionRequest!.ServiceId == id)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
+            var ratings = await RatingLookup.ForFreelancersAsync(_context, new[] { service.FreelancerId });
+            ViewBag.FreelancerRating = ratings.GetValueOrDefault(service.FreelancerId);
             return View(service);
         }
 
-        // GET: /Service/MyListings
-        public async Task<IActionResult> MyListings()
+        // GET: /Service/MyListings?show=hidden
+        // show is "shown", "hidden" or empty for all listings.
+        public async Task<IActionResult> MyListings(string? show)
         {
             var userId = _userManager.GetUserId(User);
             var listings = await _context.Services
@@ -96,7 +112,40 @@ namespace StudentCommissionsHub.Controllers
                 .Where(s => s.FreelancerId == userId)
                 .OrderByDescending(s => s.CreatedAt)
                 .ToListAsync();
-            return View(listings);
+
+            // How many requests each listing has in each status, in one query.
+            var counts = await _context.CommissionRequests
+                .Where(c => c.Service!.FreelancerId == userId)
+                .GroupBy(c => new { c.ServiceId, c.Status })
+                .Select(g => new { g.Key.ServiceId, g.Key.Status, Count = g.Count() })
+                .ToListAsync();
+            int CountFor(int serviceId, params CommissionStatus[] statuses) =>
+                counts.Where(c => c.ServiceId == serviceId && statuses.Contains(c.Status)).Sum(c => c.Count);
+
+            var items = listings.Select(s => new MyListingItem
+            {
+                Service = s,
+                Waiting = CountFor(s.ServiceId, CommissionStatus.Pending),
+                InProgress = CountFor(s.ServiceId, CommissionStatus.Accepted, CommissionStatus.InProgress),
+                Completed = CountFor(s.ServiceId, CommissionStatus.Completed)
+            }).ToList();
+
+            var model = new MyListingsViewModel
+            {
+                Show = show == "shown" || show == "hidden" ? show : "all",
+                ShownCount = items.Count(i => i.Service.IsActive),
+                WaitingCount = items.Sum(i => i.Waiting),
+                InProgressCount = items.Sum(i => i.InProgress),
+                CompletedCount = items.Sum(i => i.Completed),
+                TotalCount = items.Count
+            };
+            model.Listings = model.Show switch
+            {
+                "shown" => items.Where(i => i.Service.IsActive).ToList(),
+                "hidden" => items.Where(i => !i.Service.IsActive).ToList(),
+                _ => items
+            };
+            return View(model);
         }
 
         // GET: /Service/CreateListing
