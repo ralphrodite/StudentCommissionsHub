@@ -39,33 +39,14 @@
                         }
                     </div>
                 </div>
-                <a asp-action="Conversation" asp-route-id="@other.Id" class="btn btn-sm btn-outline-primary">Refresh</a>
             </div>
 
-            <div id="message-list" class="message-list" tabindex="0" aria-label="Messages with @other.FullName">
-                @if (!Model.Messages.Any())
-                {
-                    <p class="text-muted text-center my-4">No messages yet. Say hi to @firstName below.</p>
-                }
-                @foreach (var message in Model.Messages)
-                {
-                    bool mine = message.SenderId == Model.CurrentUserId;
-                    <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start") mb-2">
-                        <div class="bubble @(mine ? "bubble-mine" : "bubble-theirs")">
-                            <span class="visually-hidden">@(mine ? "You:" : firstName + ":")</span>
-                            <div class="pre-line">@message.Content</div>
-                            <div class="bubble-time">
-                                @message.SentAt.ToString("MMM d, h:mm tt")
-                                @if (mine && message.IsRead)
-                                {
-                                    <span class="ms-2">Seen</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                }
-                <div id="latest"></div>
+            <div id="message-list" class="message-list" tabindex="0" aria-label="Messages with @other.FullName"
+                 data-refresh-url="@Url.Action("MessageList", new { id = other.Id })">
+                <partial name="_MessageList" model="Model" />
             </div>
+            @* Screen readers hear about a new message here, without the whole list being read again. *@
+            <div id="message-announcer" class="visually-hidden" aria-live="polite"></div>
 
             @if (Model.CannotSendReason != null)
             {
@@ -86,7 +67,7 @@
                                   placeholder="Write a message to @firstName"></textarea>
                         <button type="submit" class="btn btn-primary px-4">Send</button>
                     </div>
-                    <div class="form-text">New messages show up when you refresh. Payment happens outside IskoNect, so agree on it here first.</div>
+                    <div class="form-text">New messages show up by themselves while this page is open. Payment happens outside IskoNect, so agree on it here first.</div>
                 </form>
             }
         </section>
@@ -95,8 +76,50 @@
 
 @section Scripts {
     <script>
-        // Start at the newest message.
-        var list = document.getElementById('message-list');
-        list.scrollTop = list.scrollHeight;
+        (function () {
+            var list = document.getElementById('message-list');
+            var announcer = document.getElementById('message-announcer');
+            var url = list.dataset.refreshUrl;
+            var lastHtml = null;
+            var busy = false;
+
+            // Start at the newest message.
+            list.scrollTop = list.scrollHeight;
+
+            // Every 4 seconds, get the latest messages and redraw the list if anything changed
+            // (a new message, or "Seen" on one of mine). Skipped while the tab is in the background.
+            function checkForNewMessages() {
+                if (busy || document.hidden) {
+                    return;
+                }
+                busy = true;
+                fetch(url, { cache: 'no-store' })
+                    .then(function (response) {
+                        // A redirect means the sign-in ran out; keep what is on screen.
+                        return response.ok && !response.redirected ? response.text() : null;
+                    })
+                    .then(function (html) {
+                        if (html === null || html === lastHtml) {
+                            return;
+                        }
+                        var theirsBefore = list.querySelectorAll('.bubble-theirs').length;
+                        var atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+                        list.innerHTML = html;
+                        lastHtml = html;
+                        if (atBottom) {
+                            list.scrollTop = list.scrollHeight;
+                        }
+                        var newOnes = list.querySelectorAll('.bubble-theirs').length - theirsBefore;
+                        if (newOnes > 0) {
+                            announcer.textContent = newOnes === 1 ? 'New message.' : newOnes + ' new messages.';
+                        }
+                    })
+                    .catch(function () { /* offline for a moment; try again next time */ })
+                    .finally(function () { busy = false; });
+            }
+
+            setInterval(checkForNewMessages, 4000);
+            document.addEventListener('visibilitychange', checkForNewMessages);
+        })();
     </script>
 }
