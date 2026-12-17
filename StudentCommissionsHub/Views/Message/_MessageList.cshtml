@@ -1,0 +1,28 @@
+@model ConversationViewModel
+@{
+    // The messages of one conversation. Conversation.cshtml shows it first, then swaps in a fresh
+    // copy from MessageController.MessageList every few seconds.
+    var firstName = Model.OtherUser.FullName?.Split(' ')[0] ?? "them";
+}
+@if (!Model.Messages.Any())
+{
+    <p class="text-muted text-center my-4">No messages yet. Say hi to @firstName below.</p>
+}
+@foreach (var message in Model.Messages)
+{
+    bool mine = message.SenderId == Model.CurrentUserId;
+    <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start") mb-2">
+        <div class="bubble @(mine ? "bubble-mine" : "bubble-theirs")">
+            <span class="visually-hidden">@(mine ? "You:" : firstName + ":")</span>
+            <div class="pre-line">@message.Content</div>
+            <div class="bubble-time">
+                @message.SentAt.ToString("MMM d, h:mm tt")
+                @if (mine && message.IsRead)
+                {
+                    <span class="ms-2">Seen</span>
+                }
+            </div>
+        </div>
+    </div>
+}
+<div id="latest"></div>

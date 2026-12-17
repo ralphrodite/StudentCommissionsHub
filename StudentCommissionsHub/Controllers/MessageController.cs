@@ -7,8 +7,8 @@ using StudentCommissionsHub.Models;
 
 namespace StudentCommissionsHub.Controllers
 {
-    // Direct Messaging between students. Basic and refresh-based:
-    // new messages appear when the page is opened or refreshed.
+    // Direct Messaging between students. While a conversation is open, the page asks
+    // MessageList for the latest messages every few seconds, so new ones show up by themselves.
     [Authorize(Roles = "Student")]
     public class MessageController : Controller
     {
@@ -44,29 +44,36 @@ namespace StudentCommissionsHub.Controllers
                 return NotFound();
             }
 
-            var messages = await _context.Messages
-                .Where(m => (m.SenderId == me.Id && m.ReceiverId == other.Id)
-                         || (m.SenderId == other.Id && m.ReceiverId == me.Id))
-                .OrderBy(m => m.SentAt)
-                .ToListAsync();
-
-            // Opening the conversation marks the messages they sent me as read.
-            var unread = messages.Where(m => m.ReceiverId == me.Id && !m.IsRead).ToList();
-            if (unread.Any())
-            {
-                unread.ForEach(m => m.IsRead = true);
-                await _context.SaveChangesAsync();
-            }
-
             var model = new ConversationViewModel
             {
                 OtherUser = other,
-                Messages = messages,
+                Messages = await LoadMessagesAsync(me.Id, other.Id),
                 CurrentUserId = me.Id,
                 CannotSendReason = CheckCanSend(me, other),
                 Conversations = await LoadConversationListAsync(me.Id) // the list on the left
             };
             return View(model);
+        }
+
+        // GET: /Message/MessageList/{userId}
+        // Only the messages of a conversation, as HTML. The open conversation page calls this
+        // every few seconds and swaps in the result, so new messages and "Seen" show up by themselves.
+        public async Task<IActionResult> MessageList(string id)
+        {
+            var myId = _userManager.GetUserId(User)!;
+            var other = await FindOtherStudentAsync(id, myId);
+            if (other == null)
+            {
+                return NotFound();
+            }
+
+            var model = new ConversationViewModel
+            {
+                OtherUser = other,
+                Messages = await LoadMessagesAsync(myId, other.Id),
+                CurrentUserId = myId
+            };
+            return PartialView("_MessageList", model);
         }
 
         // POST: /Message/SendMessage/{userId}
@@ -119,6 +126,25 @@ namespace StudentCommissionsHub.Controllers
                 return LocalRedirect(returnUrl!);
             }
             return RedirectToAction(nameof(Conversation), null, new { id }, "latest");
+        }
+
+        // The messages between two students, oldest first. The student is looking at them,
+        // so the ones the other student sent them are marked as read.
+        private async Task<List<Message>> LoadMessagesAsync(string myId, string otherId)
+        {
+            var messages = await _context.Messages
+                .Where(m => (m.SenderId == myId && m.ReceiverId == otherId)
+                         || (m.SenderId == otherId && m.ReceiverId == myId))
+                .OrderBy(m => m.SentAt)
+                .ToListAsync();
+
+            var unread = messages.Where(m => m.ReceiverId == myId && !m.IsRead).ToList();
+            if (unread.Any())
+            {
+                unread.ForEach(m => m.IsRead = true);
+                await _context.SaveChangesAsync();
+            }
+            return messages;
         }
 
         // Everyone the student has messaged with, newest conversation first:
